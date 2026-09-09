@@ -360,8 +360,10 @@ let pendingDeleteTimeout = null;
 
 // ── Surface silent failures instead of letting a click do nothing ──
 window.addEventListener('error', function(e){
-  console.error('Unexpected error:', e.error || e.message);
-  try{ showToast('⚠️ Something broke: ' + (e.message||'unexpected error') + ' — open the browser console (F12) for details.'); }catch(_){}
+  console.error('Unexpected error:', e.error || e.message, 'at', e.filename, ':', e.lineno);
+  var srcFile = e.filename ? e.filename.split('/').pop().split('?')[0] : 'unknown source';
+  var loc = e.lineno ? (srcFile + ':' + e.lineno) : srcFile;
+  try{ showToast('⚠️ ' + (e.message||'Something broke') + '  [from: ' + loc + ']', 8000); }catch(_){}
 });
 
 // ── Live sync status panel ──
@@ -759,10 +761,10 @@ function downloadBackup(){
 }
 
 // ── Toast ──
-function showToast(msg){
+function showToast(msg, duration){
   const t=document.getElementById('toast');
   t.textContent=msg;t.classList.add('show');
-  setTimeout(()=>t.classList.remove('show'),3500);
+  setTimeout(()=>t.classList.remove('show'), duration||3500);
 }
 
 // ── Boot ──
