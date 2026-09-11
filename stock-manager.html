@@ -331,6 +331,24 @@ main{flex:1;padding:32px;max-width:1200px;margin:0 auto;width:100%}
           <button class="filter-btn" data-cat="shoes" onclick="setFilter('shoes',this)">Shoes</button>
         </div>
         <div class="product-grid" id="product-grid"></div>
+        <div style="padding:16px 24px;border-top:1px solid var(--silver-lt)">
+          <button onclick="toggleBulkPanel()" id="bulk-toggle-btn" style="font-size:0.6rem;letter-spacing:0.1em;text-transform:uppercase;background:none;border:1px solid var(--silver-lt);color:var(--silver);padding:6px 12px;border-radius:3px;cursor:pointer;font-family:var(--sans)">⚠️ Bulk Cleanup Tool</button>
+          <div id="bulk-panel" style="display:none;margin-top:14px">
+            <div style="font-size:0.65rem;color:var(--silver);margin-bottom:8px;line-height:1.6">Type text that matches the product(s) you want to <strong>keep</strong> — everything else currently in your catalogue gets deleted. This checks your actual live products right now, so review the preview carefully before confirming.</div>
+            <div style="display:flex;gap:8px">
+              <input class="finput" id="bulk-keep-input" placeholder="e.g. Dr. Martens" style="flex:1"/>
+              <button onclick="previewBulkKeep()" style="background:var(--blue);color:#fff;border:none;padding:10px 16px;border-radius:4px;font-size:0.65rem;font-family:var(--sans);cursor:pointer;white-space:nowrap">Preview</button>
+            </div>
+            <div id="bulk-preview" style="margin-top:14px;display:none">
+              <div style="font-size:0.68rem;color:var(--green);font-weight:700;margin-bottom:4px">✅ Will KEEP (<span id="bulk-keep-count">0</span>)</div>
+              <div id="bulk-keep-list" style="font-size:0.7rem;color:var(--charcoal);margin-bottom:12px"></div>
+              <div style="font-size:0.68rem;color:var(--red);font-weight:700;margin-bottom:4px">🗑 Will DELETE (<span id="bulk-del-count">0</span>)</div>
+              <div id="bulk-del-list" style="font-size:0.7rem;color:var(--charcoal);margin-bottom:12px;max-height:150px;overflow-y:auto"></div>
+              <button id="bulk-confirm-btn" onclick="confirmBulkDelete()" style="background:var(--red);color:#fff;border:none;padding:10px 18px;border-radius:4px;font-size:0.65rem;font-family:var(--sans);cursor:pointer">Confirm — Delete These</button>
+              <button onclick="cancelBulkPreview()" style="background:none;border:1px solid var(--silver-lt);color:var(--silver);padding:10px 18px;border-radius:4px;font-size:0.65rem;font-family:var(--sans);cursor:pointer;margin-left:8px">Cancel</button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -688,6 +706,49 @@ function deleteProduct(id){
   renderGrid();renderStats();
   saveAll(function(ok){
     showToast(ok ? `🗑 "${name}" deleted — removed from your live site.` : `⚠️ Deleted here, but the live site may not have updated — check sync.`);
+  });
+}
+
+// ── Bulk cleanup ("keep only X, delete the rest") ──
+let bulkToDelete = [];
+
+function toggleBulkPanel(){
+  const p = document.getElementById('bulk-panel');
+  p.style.display = (p.style.display === 'none' || !p.style.display) ? 'block' : 'none';
+}
+
+function previewBulkKeep(){
+  const term = document.getElementById('bulk-keep-input').value.trim().toLowerCase();
+  if(!term){ showToast('Type something to match against first.'); return; }
+  const keep = products.filter(p => (p.name||'').toLowerCase().includes(term));
+  const del  = products.filter(p => !(p.name||'').toLowerCase().includes(term));
+  bulkToDelete = del.map(p=>p.id);
+
+  document.getElementById('bulk-keep-count').textContent = keep.length;
+  document.getElementById('bulk-del-count').textContent = del.length;
+  document.getElementById('bulk-keep-list').textContent = keep.length ? keep.map(p=>p.name).join(', ') : '(nothing matches — check spelling before confirming anything)';
+  document.getElementById('bulk-del-list').textContent = del.length ? del.map(p=>p.name).join(', ') : '(nothing would be deleted)';
+  document.getElementById('bulk-preview').style.display = 'block';
+  document.getElementById('bulk-confirm-btn').disabled = del.length === 0;
+  document.getElementById('bulk-confirm-btn').textContent = del.length ? `Confirm — Delete ${del.length} Product${del.length===1?'':'s'}` : 'Nothing to Delete';
+}
+
+function cancelBulkPreview(){
+  document.getElementById('bulk-preview').style.display = 'none';
+  bulkToDelete = [];
+}
+
+function confirmBulkDelete(){
+  if(!bulkToDelete.length){ showToast('Nothing to delete.'); return; }
+  const count = bulkToDelete.length;
+  products = products.filter(p => !bulkToDelete.includes(p.id));
+  renderGrid(); renderStats();
+  document.getElementById('bulk-panel').style.display='none';
+  document.getElementById('bulk-preview').style.display='none';
+  document.getElementById('bulk-keep-input').value='';
+  bulkToDelete = [];
+  saveAll(function(ok){
+    showToast(ok ? `🗑 Deleted ${count} product${count===1?'':'s'} — live on your site now.` : `⚠️ Deleted here, but may not have reached your live site — check sync.`);
   });
 }
 
