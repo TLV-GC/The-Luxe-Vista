@@ -119,6 +119,70 @@ main{flex:1;padding:32px;max-width:1100px;margin:0 auto;width:100%}
 @media(max-width:480px){
   .stats-bar{grid-template-columns:1fr 1fr}
 }
+
+/* ── Site Content tab ── */
+.cms-wrap{display:grid;grid-template-columns:230px 1fr;gap:20px;align-items:start}
+@media(max-width:860px){.cms-wrap{grid-template-columns:1fr}}
+.cms-nav{background:var(--white);border:1px solid var(--silver-lt);border-radius:6px;box-shadow:var(--shadow);padding:10px;position:sticky;top:16px;max-height:80vh;overflow-y:auto}
+.cms-nav-head{font-size:0.56rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--silver);font-weight:700;padding:10px 10px 4px}
+.cms-nav-btn{display:block;width:100%;text-align:left;background:none;border:none;padding:9px 10px;border-radius:4px;font-family:var(--sans);font-size:0.74rem;color:var(--charcoal);cursor:pointer;transition:background var(--tr)}
+.cms-nav-btn:hover{background:var(--off-white)}
+.cms-nav-btn.active{background:var(--blue-light);color:var(--blue-dark);font-weight:600}
+.cms-nav-sep{height:1px;background:var(--silver-lt);margin:8px 6px}
+.cms-panel{background:var(--white);border:1px solid var(--silver-lt);border-radius:6px;box-shadow:var(--shadow);padding:26px 28px;min-height:300px}
+.cms-panel-title{font-size:0.95rem;font-weight:700;color:var(--dark);margin-bottom:4px}
+.cms-panel-sub{font-size:0.7rem;color:var(--silver);margin-bottom:22px}
+.cms-field{margin-bottom:16px}
+.cms-field label{display:block;font-size:0.62rem;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:var(--charcoal);margin-bottom:5px}
+.cms-field .cms-hint{font-weight:400;text-transform:none;letter-spacing:0;color:var(--silver);font-size:0.66rem;margin-left:6px}
+.cms-in,.cms-ta,.cms-select{width:100%;border:1.5px solid var(--silver-lt);background:var(--off-white);padding:9px 12px;font-family:var(--sans);font-size:0.78rem;border-radius:4px;outline:none;transition:border var(--tr);color:var(--dark)}
+.cms-in:focus,.cms-ta:focus,.cms-select:focus{border-color:var(--blue);background:var(--white)}
+.cms-ta{resize:vertical;min-height:60px}
+.cms-field.cms-dirty .cms-in,.cms-field.cms-dirty .cms-ta{border-color:var(--blue)}
+.cms-reset{float:right;font-size:0.6rem;color:var(--silver);background:none;border:none;cursor:pointer;text-decoration:underline;font-weight:400;text-transform:none;letter-spacing:0}
+.cms-reset:hover{color:var(--red)}
+.cms-visrow{display:flex;align-items:center;justify-content:space-between;background:var(--off-white);border:1px solid var(--silver-lt);border-radius:5px;padding:10px 14px;margin-bottom:20px}
+.cms-visrow span{font-size:0.72rem;color:var(--charcoal)}
+.cms-switch{position:relative;width:38px;height:22px;flex-shrink:0}
+.cms-switch input{opacity:0;width:0;height:0;position:absolute}
+.cms-switch .trk{position:absolute;inset:0;background:var(--silver-lt);border-radius:22px;cursor:pointer;transition:background var(--tr)}
+.cms-switch input:checked+.trk{background:var(--blue)}
+.cms-switch .trk::after{content:'';position:absolute;width:16px;height:16px;background:#fff;border-radius:50%;top:3px;left:3px;transition:transform var(--tr);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.cms-switch input:checked+.trk::after{transform:translateX(16px)}
+/* images */
+.cms-imgrow{display:flex;gap:16px;align-items:center;background:var(--off-white);border:1px solid var(--silver-lt);border-radius:6px;padding:14px;margin-bottom:14px}
+.cms-imgrow img,.cms-imgrow .cms-imgph{width:84px;height:84px;object-fit:cover;border-radius:4px;background:var(--silver-lt);flex-shrink:0}
+.cms-imgrow .cms-imgph{display:flex;align-items:center;justify-content:center;font-size:1.6rem;color:var(--silver)}
+.cms-imgrow .cms-imginfo{flex:1;min-width:140px}
+.cms-imgrow .cms-imginfo b{font-size:0.75rem;color:var(--dark);display:block;margin-bottom:6px}
+.cms-btn{font-size:0.6rem;letter-spacing:0.1em;text-transform:uppercase;font-family:var(--sans);font-weight:600;padding:8px 14px;border-radius:3px;cursor:pointer;border:1.5px solid var(--silver-lt);background:#fff;color:var(--silver)}
+.cms-btn:hover{border-color:var(--blue);color:var(--blue)}
+.cms-btn.danger:hover{border-color:var(--red);color:var(--red)}
+.cms-btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.cms-btn.primary:hover{background:var(--blue-dark)}
+.cms-btn-row{display:flex;gap:8px;flex-wrap:wrap}
+/* theme colours */
+.cms-swatchrow{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.cms-swatchrow input[type=color]{width:42px;height:38px;border:1.5px solid var(--silver-lt);border-radius:4px;cursor:pointer;padding:2px;background:#fff}
+.cms-swatchrow .cms-swinfo{flex:1}
+.cms-swatchrow .cms-swinfo b{font-size:0.75rem;display:block}
+.cms-swgroup{font-size:0.6rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--silver);font-weight:700;margin:20px 0 10px}
+.cms-swgroup:first-child{margin-top:0}
+/* categories */
+.cms-cat-card{border:1px solid var(--silver-lt);border-radius:6px;padding:16px;margin-bottom:14px;background:var(--off-white)}
+.cms-cat-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.cms-cat-top b{font-size:0.78rem}
+.cms-cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:600px){.cms-cat-grid{grid-template-columns:1fr}}
+/* labels table */
+.cms-lbl-group{font-size:0.6rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--silver);font-weight:700;margin:22px 0 10px}
+.cms-lbl-group:first-child{margin-top:0}
+.cms-lbl-row{display:grid;grid-template-columns:1fr 1.3fr;gap:12px;align-items:center;margin-bottom:10px}
+.cms-lbl-row span{font-size:0.72rem;color:var(--charcoal)}
+/* save bar */
+.cms-savebar{position:sticky;bottom:0;background:var(--white);border:1px solid var(--silver-lt);border-radius:6px;box-shadow:var(--shadow-lg);padding:14px 20px;margin-top:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cms-savebar-status{font-size:0.72rem;color:var(--silver)}
+.cms-savebar-status.dirty{color:var(--blue-dark);font-weight:600}
 </style>
   <!-- Firebase SDK (same project as index.html / stock-manager.html) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
@@ -182,6 +246,7 @@ main{flex:1;padding:32px;max-width:1100px;margin:0 auto;width:100%}
         <button class="tab-btn active" onclick="switchTab('messages',this)">📬 Messages</button>
         <button class="tab-btn" onclick="switchTab('orders',this)">🛒 Orders <span id="order-badge" style="background:#dc2626;color:#fff;font-size:0.55rem;padding:2px 7px;border-radius:10px;margin-left:4px;display:none">0</span></button>
         <button class="tab-btn" onclick="switchTab('setup',this)">⚙️ Gmail Setup</button>
+        <button class="tab-btn" onclick="switchTab('content',this)">🎨 Site Content</button>
       </div>
     </div>
 
@@ -246,7 +311,8 @@ main{flex:1;padding:32px;max-width:1100px;margin:0 auto;width:100%}
     </div>
 
     <!-- ── Tab: Gmail Setup ── -->
-    <div id="tab-setup" style="display:none">
+    <div id="tab-content" style="display:none"><div id="cms-root"></div></div>
+<div id="tab-setup" style="display:none">
       <div class="setup-section">
         <div class="setup-title">📧 Gmail Email Notifications via EmailJS</div>
         <div class="setup-desc">
@@ -347,7 +413,9 @@ function switchTab(tab, btn) {
   document.getElementById('tab-messages').style.display = tab === 'messages' ? '' : 'none';
   document.getElementById('tab-setup').style.display = tab === 'setup' ? '' : 'none';
   document.getElementById('tab-orders').style.display = tab === 'orders' ? '' : 'none';
+  document.getElementById('tab-content').style.display = tab === 'content' ? '' : 'none';
   if(tab==='orders'){ renderOrders(); updateOrderBadge(); }
+  if(tab==='content'){ openCmsTab(); }
 }
 
 // ── Messages — Load/Save ──
@@ -723,6 +791,254 @@ function exportOrders(){
   a.download='luxevista-orders-'+new Date().toISOString().slice(0,10)+'.csv';
   a.click();
 }
+
+</script>
+<script type="application/json" id="cms-schema">{"v":1,"pages":["Menu & header","Home","Shop","About","Contact","Footer","Order pop-up"],"groups":[{"id":"menu","page":"Menu & header","label":"Navigation menu","show":false},{"id":"home_hero","page":"Home","label":"Hero (top of home page)","show":true},{"id":"home_marquee","page":"Home","label":"Scrolling words bar","show":true},{"id":"home_categories","page":"Home","label":"Categories heading","show":true},{"id":"home_purpose","page":"Home","label":"Our Purpose","show":true},{"id":"home_featured","page":"Home","label":"Featured products heading","show":true},{"id":"home_why","page":"Home","label":"Why choose us","show":true},{"id":"home_reviews","page":"Home","label":"Reviews","show":true},{"id":"home_cta","page":"Home","label":"Call-to-action banner","show":true},{"id":"shop_banner","page":"Shop","label":"Page banner","show":false},{"id":"shop_filter_bar","page":"Shop","label":"Filter bar","show":false},{"id":"shop_catalogue","page":"Shop","label":"Catalogue","show":false},{"id":"shop_info_strip","page":"Shop","label":"Info strip (delivery, sizing…)","show":true},{"id":"about_banner","page":"About","label":"Page banner","show":false},{"id":"about_brand_story","page":"About","label":"Brand story","show":true},{"id":"about_stats","page":"About","label":"Numbers","show":true},{"id":"about_values","page":"About","label":"Values","show":true},{"id":"about_parent","page":"About","label":"Parent brand","show":true},{"id":"contact_banner","page":"Contact","label":"Page banner","show":false},{"id":"contact_main","page":"Contact","label":"Contact details & form","show":false},{"id":"contact_cta","page":"Contact","label":"Bottom banner","show":true},{"id":"footer","page":"Footer","label":"Footer","show":false},{"id":"order","page":"Order pop-up","label":"Order pop-up","show":false}],"images":[{"key":"logo","label":"Logo (menu, footer & loading)","kind":"img","transparent":true,"maxSide":500},{"key":"hero_bg","label":"Home page — big photo at the top","kind":"bg","maxSide":1800},{"key":"about_strip_bg","label":"Home page — “Our Purpose” photo","kind":"bg","maxSide":1400},{"key":"about_photo","label":"About page — photo","kind":"img","maxSide":1200}],"labels":[{"key":"lbl_available_tag","group":"Product card","label":"\"Available\" tag above the name","default":"✅ Available Now"},{"key":"lbl_new","group":"Product card","label":"Badge: new arrival","default":"New Arrival"},{"key":"lbl_best","group":"Product card","label":"Badge: best seller","default":"Best Seller"},{"key":"lbl_excl","group":"Product card","label":"Badge: exclusive","default":"Exclusive"},{"key":"lbl_coming_title","group":"Product card","label":"Badge: coming soon","default":"Coming Soon"},{"key":"lbl_launching","group":"Product card","label":"Line under a coming-soon product","default":"Launching Soon — Pre-order Available"},{"key":"lbl_enquire","group":"Product card","label":"Enquire button","default":"💬 Enquire via WhatsApp"},{"key":"lbl_order","group":"Product card","label":"Order button","default":"🛒 Order Now"},{"key":"lbl_sold_btn","group":"Product card","label":"Sold-out button","default":"🚫 Sold Out"},{"key":"lbl_sold_overlay","group":"Product card","label":"Sold-out stamp on the photo","default":"SOLD OUT"},{"key":"lbl_notify","group":"Product card","label":"Notify button (coming-soon products)","default":"🔔 Notify Me When Available"},{"key":"lbl_colour","group":"Product card","label":"Colour label","default":"Colour:"},{"key":"lbl_size","group":"Product card","label":"Size label","default":"Size"},{"key":"lbl_type","group":"Product card","label":"Default style/type label","default":"Type"},{"key":"lbl_all_items","group":"Shop page","label":"Filter tab that shows everything","default":"All Items"},{"key":"lbl_style_one","group":"Shop page","label":"Count wording (1 item)","default":"Style"},{"key":"lbl_style_many","group":"Shop page","label":"Count wording (several items)","default":"Styles"},{"key":"lbl_coming_text","group":"Shop page","label":"Coming-soon notice (use {noun} for the category word)","default":"Our {noun} collection is launching very soon."},{"key":"lbl_coming_link","group":"Shop page","label":"Coming-soon notice: link text","default":"Contact us"},{"key":"lbl_coming_tail","group":"Shop page","label":"Coming-soon notice: ending","default":"to pre-order or be notified."},{"key":"lbl_avail_title","group":"Shop page","label":"In-stock notice: title","default":"Available Now"},{"key":"lbl_avail_text","group":"Shop page","label":"In-stock notice (use {label} for the category name)","default":"Our {label} are in stock and ready to order."},{"key":"lbl_avail_link","group":"Shop page","label":"In-stock notice: link text","default":"Enquire via WhatsApp."},{"key":"lbl_no_products","group":"Shop page","label":"Message when there are no products","default":"Our catalogue is being updated — please check back soon."},{"key":"lbl_f_available","group":"Home page","label":"Featured card: \"available\" badge","default":"Available"},{"key":"lbl_f_enquire","group":"Home page","label":"Featured card: enquire button","default":"Enquire"},{"key":"lbl_f_view","group":"Home page","label":"Featured card: view button","default":"View"},{"key":"lbl_sold_badge","group":"Home page","label":"Featured card: sold-out badge","default":"Sold Out"},{"key":"lbl_contact_price","group":"Home page","label":"Featured card: text when no price is set","default":"Contact for Price"},{"key":"lbl_cat_prefix","group":"Home page","label":"Category cards: small word before the number","default":"Category"},{"key":"lbl_view_collection","group":"Home page","label":"Category cards: link text","default":"View Collection"}],"contact":{"phone":"09056990324","whatsapp":"2348084916547","email":"theluxevista2@gmail.com"},"theme":[{"key":"blue","var":"--blue","label":"Main brand colour (gold)","def":"#c9a94c","group":"Brand colours"},{"key":"blue-dark","var":"--blue-dark","label":"Brand colour — darker (hover)","def":"#a8853a","group":"Brand colours"},{"key":"blue-mid","var":"--blue-mid","label":"Brand colour — lighter","def":"#d4b968","group":"Brand colours"},{"key":"blue-pale","var":"--blue-pale","label":"Brand colour on dark backgrounds","def":"#c9a94c","group":"Brand colours"},{"key":"blue-light","var":"--blue-light","label":"Brand tint (soft backgrounds)","def":"#faf5e8","group":"Brand colours"},{"key":"dark","var":"--dark","label":"Black / darkest colour","def":"#0a0a0a","group":"Dark areas"},{"key":"charcoal","var":"--charcoal","label":"Dark panels","def":"#141414","group":"Dark areas"},{"key":"off-white","var":"--off-white","label":"Page background tint","def":"#faf8f3","group":"Light areas"},{"key":"silver-pale","var":"--silver-pale","label":"Soft grey background","def":"#f5f2ea","group":"Light areas"},{"key":"silver-lt","var":"--silver-lt","label":"Lines and borders","def":"#e5e0d5","group":"Light areas"},{"key":"muted","var":"--muted","label":"Small grey text","def":"#6b6b6b","group":"Text"}],"fonts":{"serif":[{"name":"Cormorant Garamond","axes":null},{"name":"Playfair Display","axes":"ital,wght@0,400;0,600;0,700;1,400"},{"name":"Libre Baskerville","axes":"ital,wght@0,400;0,700;1,400"},{"name":"DM Serif Display","axes":"ital@0;1"},{"name":"Lora","axes":"ital,wght@0,400;0,600;0,700;1,400"}],"sans":[{"name":"Montserrat","axes":null},{"name":"Poppins","axes":"wght@300;400;500;600;700"},{"name":"Inter","axes":"wght@300;400;500;600;700"},{"name":"Raleway","axes":"wght@300;400;500;600;700"},{"name":"Lato","axes":"wght@300;400;700"}]},"defaultCats":[{"id":"suits","label":"Suits","title":"Elegant Suits","heading":"Elegant Suits","noun":"suit","opt":"Elegant Suits"},{"id":"belts","label":"Belts","title":"Premium Belts","heading":"Premium Leather Belts","noun":"belt","opt":"Premium Leather Belts"},{"id":"shoes","label":"Shoes","title":"Crafted Shoes","heading":"Finely Crafted Shoes","noun":"shoe","opt":"Crafted Shoes"}]}</script>
+<script type="application/json" id="cms-fields">{"menu":[["menu_1","a","Home","Home"],["menu_2","a","Shop","Shop"],["menu_3","a","About","About"],["menu_4","a","Contact","Contact"],["menu_5","a","Order Now","Order Now"]],"home_hero":[["home_hero_1","p","Premium Men's Fashion · Nigeria · Est. 2026","Premium Men's Fashion · Nigeria · Est. 2026"],["home_hero_2","h1","Style in Luxury.Walk in Elegance.","Style in Luxury.\u003cbr>\u003cem>Walk in Elegance.\u003c/em>"],["home_hero_3","p","Suits · Belts · Shoes — The Complete Gentleman's Wardrobe","Suits · Belts · Shoes — The Complete Gentleman's Wardrobe"],["home_hero_4","a","Explore Collection","Explore Collection"],["home_hero_5","a","Request a Quote","Request a Quote"],["home_hero_6","span","Scroll","Scroll"]],"home_categories":[["home_categories_1","span","Our Collection","Our Collection"],["home_categories_2","h2","Three Pillars of Distinction","Three Pillars of \u003cem>Distinction\u003c/em>"]],"home_purpose":[["home_purpose_1","span","Our Purpose","Our Purpose"],["home_purpose_2","h2","Bridging Affordable & Extraordinary","Bridging Affordable \u003cem>& Extraordinary\u003c/em>"],["home_purpose_3","p","The Nigerian and African men's fashion market is growing rapidly, yet a significant gap exists between everyday clothing and truly premium, curated menswear.","The Nigerian and African men's fashion market is growing rapidly, yet a significant gap exists between everyday clothing and truly premium, curated menswear."],["home_purpose_4","blockquote","\"When a man dresses well, he performs well.\"","\"When a man dresses well, \u003cspan>he performs well.\u003c/span>\""],["home_purpose_5","p","The Luxe Vista was founded to bridge this gap — premium quality at accessible price points, curated for the African gentleman.","The Luxe Vista was founded to bridge this gap — premium quality at accessible price points, curated for the African gentleman."],["home_purpose_6","a","Our Story","Our Story"]],"home_featured":[["home_featured_1","span","Featured","Featured"],["home_featured_2","h2","Curated for the Modern Gentleman","Curated for the \u003cem>Modern Gentleman\u003c/em>"],["home_featured_3","a","View Full Catalogue","View Full Catalogue"]],"home_why":[["home_why_1","span","Our Distinction","Our Distinction"],["home_why_2","h2","Why Choose TheLuxeVista?","Why Choose \u003cem>TheLuxeVista?\u003c/em>"],["home_why_3","div","💎","💎"],["home_why_4","h4","Premium Quality","Premium Quality"],["home_why_5","p","We source only the finest fabrics, leathers, and materials. No shortcuts — ever.","We source only the finest fabrics, leathers, and materials. No shortcuts — ever."],["home_why_6","div","👔","👔"],["home_why_7","h4","Complete Look","Complete Look"],["home_why_8","p","One brand for your suit, belt, and shoes. Perfectly coordinated every time.","One brand for your suit, belt, and shoes. Perfectly coordinated every time."],["home_why_9","div","🤝","🤝"],["home_why_10","h4","Personal Service","Personal Service"],["home_why_11","p","Our team guides you to the right fit, style, and combination for every occasion.","Our team guides you to the right fit, style, and combination for every occasion."],["home_why_12","div","✝️","✝️"],["home_why_13","h4","Trusted Identity","Trusted Identity"],["home_why_14","p","Rooted in The Lord's Victory — integrity, transparency, excellence in every order.","Rooted in The Lord's Victory — integrity, transparency, excellence in every order."],["home_why_15","div","🌍","🌍"],["home_why_16","h4","African Style","African Style"],["home_why_17","p","Fashion curated with an understanding of African body types and occasions.","Fashion curated with an understanding of African body types and occasions."]],"home_reviews":[["home_reviews_1","span","Client Reviews","Client Reviews"],["home_reviews_2","h2","What Gentlemen Are Saying","What Gentlemen \u003cem>Are Saying\u003c/em>"],["home_reviews_3","div","💬","💬"],["home_reviews_4","h3","No Reviews Yet","No Reviews Yet"],["home_reviews_5","p","Be the first — let others see what you feel about us.","Be the first — let others see what you feel about us."],["home_reviews_6","a","Share Your Experience","Share Your Experience"]],"home_cta":[["home_cta_1","span","Ready to Elevate?","Ready to Elevate?"],["home_cta_2","h2","Dress for Success.Walk with Confidence.","Dress for \u003cem>Success.\u003c/em>\u003cbr>Walk with \u003cem>Confidence.\u003c/em>"],["home_cta_3","p","Whether it's a boardroom, a wedding, a graduation or a gala — TheLuxeVista ensures every gentleman walks in looking unforgettable.","Whether it's a boardroom, a wedding, a graduation or a gala — TheLuxeVista ensures every gentleman walks in looking unforgettable."],["home_cta_4","a","💬 WhatsApp Us","💬 WhatsApp Us"],["home_cta_5","a","Shop Now","Shop Now"],["home_cta_6","a","Call Us","Call Us"]],"shop_banner":[["shop_banner_1","a","Home","Home"],["shop_banner_2","(text in p)","Shop"],["shop_banner_3","h1","The Catalogue","\u003cem>The\u003c/em> Catalogue"],["shop_banner_4","p","Choose your type, colour & size — then enquire directly via WhatsApp","Choose your type, colour & size — then enquire directly via WhatsApp"]],"shop_filter_bar":[["shop_filter_bar_1","(text in p)","Showing"],["shop_filter_bar_2","(text in p)","Products"]],"shop_info_strip":[["shop_info_strip_1","div","🚚","🚚"],["shop_info_strip_2","h4","Nationwide Delivery","Nationwide Delivery"],["shop_info_strip_3","p","We deliver across all 36 states. Fast, secure, and reliable.","We deliver across all 36 states. Fast, secure, and reliable."],["shop_info_strip_4","div","📐","📐"],["shop_info_strip_5","h4","Custom Sizing","Custom Sizing"],["shop_info_strip_6","p","Every suit available in custom sizing. Share your measurements.","Every suit available in custom sizing. Share your measurements."],["shop_info_strip_7","div","💬","💬"],["shop_info_strip_8","h4","WhatsApp Orders","WhatsApp Orders"],["shop_info_strip_9","p","Order directly via WhatsApp for the fastest, most personal service.","Order directly via WhatsApp for the fastest, most personal service."],["shop_info_strip_10","div","✅","✅"],["shop_info_strip_11","h4","Quality Guaranteed","Quality Guaranteed"],["shop_info_strip_12","p","Every piece passes rigorous quality checks before delivery.","Every piece passes rigorous quality checks before delivery."]],"about_banner":[["about_banner_1","a","Home","Home"],["about_banner_2","(text in p)","About"],["about_banner_3","h1","Our Story","Our \u003cem>Story\u003c/em>"]],"about_brand_story":[["about_brand_story_1","span","Who We Are","Who We Are"],["about_brand_story_2","h2","Bridging Affordable & Extraordinary","Bridging Affordable \u003cem>& Extraordinary\u003c/em>"],["about_brand_story_3","p","The Nigerian and African men's fashion market is growing rapidly, yet a significant gap exists between cheap everyday clothing and truly premium, curated menswear. Most men seeking a distinguished look face two extremes — garments that deteriorate quickly, or foreign luxury brands priced far beyond reach.","The Nigerian and African men's fashion market is growing rapidly, yet a significant gap exists between cheap everyday clothing and truly premium, curated menswear. Most men seeking a distinguished look face two extremes — garments that deteriorate quickly, or foreign luxury brands priced far beyond reach."],["about_brand_story_4","blockquote","\"When a man dresses well, he performs well.\"— TheLuxeVista Philosophy","\"When a man dresses well, \u003cspan>he performs well.\u003c/span>\"\u003cbr>\u003csmall>— TheLuxeVista Philosophy\u003c/small>"],["about_brand_story_5","p","TheLuxeVista was founded to bridge this gap — offering premium quality at accessible price points, locally curated fashion tailored to African taste and build, and a complete coordinated look across suits, belts, and shoes.","\u003cstrong>TheLuxeVista\u003c/strong> was founded to bridge this gap — offering premium quality at accessible price points, locally curated fashion tailored to African taste and build, and a complete coordinated look across suits, belts, and shoes."],["about_brand_story_6","p","Inspired from the name (TLV) The Lord's Victory, we combine faith-driven values with business excellence — every product backed by quality, every interaction by service, every transaction by trust.","Inspired from the name \u003cstrong>(TLV) The Lord's Victory\u003c/strong>, we combine faith-driven values with business excellence — every product backed by quality, every interaction by service, every transaction by trust."],["about_brand_story_7","a","Get In Touch","Get In Touch"]],"about_stats":[["about_stats_1","span","By the Numbers","By the Numbers"],["about_stats_2","h2","Built on Excellence","Built on \u003cem>Excellence\u003c/em>"],["about_stats_3","div","3","3"],["about_stats_4","div","Core Product Lines","Core Product Lines"],["about_stats_5","div","100%","100%"],["about_stats_6","div","Quality Assured","Quality Assured"],["about_stats_7","div","36","36"],["about_stats_8","div","States — Nationwide","States — Nationwide"],["about_stats_9","div","Style, No Compromise","Style, No Compromise"]],"about_values":[["about_values_1","span","Our Values","Our Values"],["about_values_2","h2","What We Stand For","What We \u003cem>Stand For\u003c/em>"],["about_values_3","div","01","01"],["about_values_4","h3","Uncompromising Quality","Uncompromising Quality"],["about_values_5","p","We source only the finest fabrics, leathers, and materials. Every stitch, every seam, every material choice is deliberate. No shortcuts — ever.","We source only the finest fabrics, leathers, and materials. Every stitch, every seam, every material choice is deliberate. No shortcuts — ever."],["about_values_6","div","02","02"],["about_values_7","h3","Faith & Integrity","Faith & Integrity"],["about_values_8","p","Rooted in The Lord's Victory, we operate with honesty and transparency in every transaction. Our faith shapes our character and our commerce.","Rooted in The Lord's Victory, we operate with honesty and transparency in every transaction. Our faith shapes our character and our commerce."],["about_values_9","div","03","03"],["about_values_10","h3","African Identity","African Identity"],["about_values_11","p","Fashion curated with a deep understanding of African body types, cultural occasions, and aesthetic preferences. Made for you, designed for here.","Fashion curated with a deep understanding of African body types, cultural occasions, and aesthetic preferences. Made for you, designed for here."],["about_values_12","div","04","04"],["about_values_13","h3","Complete Style","Complete Style"],["about_values_14","p","Suit, belt, and shoes under one roof. We eliminate the hassle of mixing multiple stores — giving you a cohesive, perfectly coordinated look every time.","Suit, belt, and shoes under one roof. We eliminate the hassle of mixing multiple stores — giving you a cohesive, perfectly coordinated look every time."],["about_values_15","div","05","05"],["about_values_16","h3","Personalized Service","Personalized Service"],["about_values_17","p","Our team personally helps you choose the right fit, style, and combination for your specific occasion — whether a gala, a board meeting, or a wedding.","Our team personally helps you choose the right fit, style, and combination for your specific occasion — whether a gala, a board meeting, or a wedding."],["about_values_18","div","06","06"],["about_values_19","h3","Accessible Premium","Accessible Premium"],["about_values_20","p","Premium quality should not be reserved for the few. We make distinguished menswear attainable for every gentleman who values how he presents himself.","Premium quality should not be reserved for the few. We make distinguished menswear attainable for every gentleman who values how he presents himself."]],"about_parent":[["about_parent_1","span","Operating Under","Operating Under"],["about_parent_2","h2","The Lord's Victory","The Lord's \u003cem>Victory\u003c/em>"],["about_parent_3","p","TheLuxeVista is inspired from the name (TLV) The Lord's Victory — a business identity grounded in faith, service, and excellence. Our mission extends beyond commerce: we believe that how a man presents himself is a reflection of the confidence and purpose God has placed in him.","TheLuxeVista is inspired from the name (TLV) The Lord's Victory — a business identity grounded in faith, service, and excellence. Our mission extends beyond commerce: we believe that how a man presents himself is a reflection of the confidence and purpose God has placed in him."],["about_parent_4","a","Explore the Collection","Explore the Collection"]],"contact_banner":[["contact_banner_1","a","Home","Home"],["contact_banner_2","(text in p)","Contact"],["contact_banner_3","h1","Get in Touch","Get in \u003cem>Touch\u003c/em>"]],"contact_main":[["contact_main_1","span","Reach Out","Reach Out"],["contact_main_2","h2","Ready to Elevate Your Style?","Ready to \u003cem>Elevate\u003c/em> Your Style?"],["contact_main_3","p","Reach out to discuss your needs, request pricing, place an order, or explore bulk and partnership arrangements. Our team is ready to help you dress for success.","Reach out to discuss your needs, request pricing, place an order, or explore bulk and partnership arrangements. Our team is ready to help you dress for success."],["contact_main_4","div","📞","📞"],["contact_main_5","div","Phone / WhatsApp","Phone / WhatsApp"],["contact_main_6","a","09056990324","09056990324"],["contact_main_7","div","📱","📱"],["contact_main_8","div","International","International"],["contact_main_9","a","+234 808 491 6547","+234 808 491 6547"],["contact_main_10","div","📍","📍"],["contact_main_11","div","Location","Location"],["contact_main_12","div","FUTA Environs, Akure, Ondo State, Nigeria","FUTA Environs, Akure, Ondo State, Nigeria"],["contact_main_13","div","📧","📧"],["contact_main_14","div","Email (Gmail)","Email (Gmail)"],["contact_main_15","a","theluxevista2@gmail.com","theluxevista2@gmail.com"],["contact_main_16","div","🕐","🕐"],["contact_main_17","div","Hours","Hours"],["contact_main_18","div","Mon – Sat: 8:00am – 8:00pm","Mon – Sat: 8:00am – 8:00pm"],["contact_main_19","a","💬 Chat on WhatsApp Now","💬 Chat on WhatsApp Now"],["contact_main_20","a","✉️ Email Us Directly","✉️ Email Us Directly"],["contact_main_21","h4","Business Hours","Business Hours"],["contact_main_22","li","Monday – Friday 8:00am – 8:00pm","Monday – Friday \u003cspan>8:00am – 8:00pm\u003c/span>"],["contact_main_23","li","Saturday 9:00am – 6:00pm","Saturday \u003cspan>9:00am – 6:00pm\u003c/span>"],["contact_main_24","li","Sunday Closed","Sunday \u003cspan>Closed\u003c/span>"],["contact_main_25","h4","Delivery","Delivery"],["contact_main_26","p","We deliver nationwide across all 36 states. Local pickup available at FUTA environs, Akure.","We deliver nationwide across all 36 states. Local pickup available at FUTA environs, Akure."],["contact_main_27","span","Send an Enquiry","Send an Enquiry"],["contact_main_28","button","💬 WhatsApp","💬 WhatsApp"],["contact_main_29","button","✉️ Email Admin","✉️ Email Admin"],["contact_main_30","button","🖥 In-Site Message","🖥 In-Site Message"],["contact_main_31","label","First Name *","First Name *"],["contact_main_33","label","Last Name","Last Name"],["contact_main_35","label","Phone / WhatsApp *","Phone / WhatsApp *"],["contact_main_37","label","Your Email *","Your Email *"],["contact_main_39","label","Interested In *","Interested In *"],["contact_main_40","label","Occasion","Occasion"],["contact_main_41","label","Additional Details","Additional Details"],["contact_main_43","button","💬 Send via WhatsApp","💬 Send via WhatsApp"],["contact_main_44","button","✉️ Send Email to Admin","✉️ Send Email to Admin"],["contact_main_45","button","🖥 Send In-Site Message","🖥 Send In-Site Message"],["contact_main_46","p","Thank you!","Thank you!"],["contact_main_47","a","💬 Also Chat on WhatsApp","💬 Also Chat on WhatsApp"],["contact_main_48","button","Send Another","Send Another"],["contact_main_32","placeholder","Emeka","Emeka"],["contact_main_34","placeholder","Okafor","Okafor"],["contact_main_36","placeholder","+234 xxx xxx xxxx","+234 xxx xxx xxxx"],["contact_main_38","placeholder","you@example.com","you@example.com"],["contact_main_42","placeholder","Tell us about sizes, style preferences, budget, or any questions...","Tell us about sizes, style preferences, budget, or any questions..."]],"contact_cta":[["contact_cta_1","span","TheLuxeVista","TheLuxeVista"],["contact_cta_2","h2","Dress for Success.Walk with Confidence.","Dress for \u003cem>Success.\u003c/em>\u003cbr>Walk with \u003cem>Confidence.\u003c/em>"],["contact_cta_3","p","Every gentleman deserves to walk into every room looking unforgettable.","Every gentleman deserves to walk into every room looking unforgettable."],["contact_cta_4","a","💬 WhatsApp","💬 WhatsApp"],["contact_cta_5","a","📞 Call Now","📞 Call Now"],["contact_cta_6","a","View Shop","View Shop"]],"footer":[["footer_1","p","A premium men's fashion brand committed to redefining elegance for the modern Nigerian gentleman. Inspired from the name (TLV) The Lord's Victory.","A premium men's fashion brand committed to redefining elegance for the modern Nigerian gentleman. Inspired from the name (TLV) The Lord's Victory."],["footer_2","span","\"Style in Luxury. Walk in Elegance.\"","\"Style in Luxury. Walk in Elegance.\""],["footer_3","h5","Collection","Collection"],["footer_4","a","Bulk Orders","Bulk Orders"],["footer_5","h5","Navigate","Navigate"],["footer_6","a","Home","Home"],["footer_7","a","Shop","Shop"],["footer_8","a","About Us","About Us"],["footer_9","a","Contact","Contact"],["footer_10","h5","Contact","Contact"],["footer_11","a","09056990324","09056990324"],["footer_12","a","+234 808 491 6547","+234 808 491 6547"],["footer_13","a","WhatsApp","WhatsApp"],["footer_14","a","theluxevista2@gmail.com","theluxevista2@gmail.com"],["footer_15","a","Send Inquiry","Send Inquiry"],["footer_16","p","© 2026 TheLuxeVista. Inspired from the name (TLV) The Lord's Victory. All rights reserved.","© 2026 TheLuxeVista. Inspired from the name (TLV) The Lord's Victory. All rights reserved."],["footer_17","p","FUTA Environs, Akure, Ondo State, Nigeria","FUTA Environs, Akure, Ondo State, Nigeria"]],"order":[["order_1","h2","Place Your Order","Place Your \u003cem>Order\u003c/em>"],["order_2","p","Fill in your details and we will confirm your order and arrange delivery.","Fill in your details and we will confirm your order and arrange delivery."],["order_3","strong","Product:","Product:"],["order_4","strong","Style:","Style:"],["order_5","strong","Colour:","Colour:"],["order_6","strong","Size:","Size:"],["order_7","label","First Name *","First Name *"],["order_9","label","Last Name","Last Name"],["order_11","label","Phone Number *","Phone Number *"],["order_13","label","Quantity","Quantity"],["order_14","label","Delivery Address *","Delivery Address *"],["order_16","label","Additional Notes (optional)","Additional Notes (optional)"],["order_18","p","By placing an order, our team will contact you to confirm details, pricing, and payment before dispatch.","By placing an order, our team will contact you to confirm details, pricing, and payment before dispatch."],["order_19","button","✅ Place Order","✅ Place Order"],["order_20","button","Cancel","Cancel"],["order_21","span","🎉","🎉"],["order_22","h3","Order Received!","Order Received!"],["order_23","(text in p)","Thank you for your order."],["order_24","(text in p)","Your reference is"],["order_25","(text in p)","Our team will call you within 24 hours to confirm details, pricing, and payment. Please keep your phone reachable."],["order_26","button","✓ Done","✓ Done"],["order_8","placeholder","e.g. Chukwuemeka","e.g. Chukwuemeka"],["order_10","placeholder","e.g. Adeyemi","e.g. Adeyemi"],["order_12","placeholder","e.g. 08012345678","e.g. 08012345678"],["order_15","placeholder","Full delivery address, city, state","Full delivery address, city, state"],["order_17","placeholder","Any special requests or instructions","Any special requests or instructions"]]}</script>
+<script>
+// ════ SITE CONTENT EDITOR (admin.html) — edits everything in index.html except the stock itself ════
+var LV_SCHEMA={}; try{ LV_SCHEMA=JSON.parse(document.getElementById('cms-schema').textContent)||{}; }catch(e){}
+var LV_FIELDS={}; try{ LV_FIELDS=JSON.parse(document.getElementById('cms-fields').textContent)||{}; }catch(e){}
+
+var cms={loaded:false,remote:{},draft:{},nav:null,dirty:false,saving:false};
+
+function cmsEsc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function cmsClone(o){ return o==null?o:JSON.parse(JSON.stringify(o)); }
+function cmsGroupLabel(g){ return (LV_SCHEMA.groups||[]).find(function(x){return x.id===g;}); }
+function cmsFieldsFor(g){ return (LV_FIELDS[g]||[]); }
+function cmsDataUrl(file){
+  return new Promise(function(res,rej){
+    if(file.size>5*1024*1024){ rej(new Error('"'+file.name+'" is over 5MB — please use a smaller photo.')); return; }
+    var r=new FileReader(); r.onload=function(){res(r.result);}; r.onerror=function(){rej(new Error('Could not read '+file.name));}; r.readAsDataURL(file);
+  });
+}
+
+// ---------- open / load ----------
+function openCmsTab(){
+  var box=document.getElementById('cms-root');
+  if(!cms.loaded){
+    box.innerHTML='<p style="padding:40px;text-align:center;color:var(--silver);font-size:0.8rem">Loading site content…</p>';
+    cmsLoad();
+  }
+}
+function cmsLoad(){
+  if(typeof db==='undefined'||!db){ cms.remote={}; cms.draft={}; cms.loaded=true; cmsRenderShell(); return; }
+  db.ref('site').once('value').then(function(snap){
+    cms.remote=snap.val()||{}; cms.draft=cmsClone(cms.remote); cms.loaded=true; cms.dirty=false;
+    cmsRenderShell();
+  }).catch(function(err){
+    document.getElementById('cms-root').innerHTML='<p style="padding:40px;text-align:center;color:var(--red);font-size:0.8rem">Could not load site content ('+cmsEsc(err&&err.code)+'). <button class="cms-btn" onclick="cmsLoad()">Retry</button></p>';
+  });
+}
+function cmsReload(){ if(cms.dirty&&!confirm('Discard your unsaved changes and reload the last saved version?'))return; cms.loaded=false; openCmsTab(); }
+
+// ---------- nav shell ----------
+var CMS_EXTRA=[
+  {id:'_images',label:'Images & Logo'},
+  {id:'_theme',label:'Colours & Fonts'},
+  {id:'_categories',label:'Categories'},
+  {id:'_labels',label:'Button & Badge Wording'},
+  {id:'_contact',label:'Contact Details'},
+  {id:'_meta',label:'Ticker & Page Title'}
+];
+function cmsRenderShell(){
+  var pageOrder=LV_SCHEMA.pages||[], groups=LV_SCHEMA.groups||[];
+  var byPage={}; groups.forEach(function(g){ (byPage[g.page]=byPage[g.page]||[]).push(g); });
+  var nav='<div class="cms-nav-head">Page content</div>';
+  pageOrder.forEach(function(p){
+    if(!byPage[p])return;
+    nav+='<div class="cms-nav-head" style="margin-top:10px">'+cmsEsc(p)+'</div>';
+    byPage[p].forEach(function(g){ if(!g.show&&!cmsFieldsFor(g.id).length)return; nav+='<button class="cms-nav-btn" data-nav="'+g.id+'" onclick="cmsGoto(\''+g.id+'\')">'+cmsEsc(g.label)+(g.show?' 👁':'')+'</button>'; });
+  });
+  nav+='<div class="cms-nav-sep"></div><div class="cms-nav-head">Site-wide</div>';
+  CMS_EXTRA.forEach(function(e){ nav+='<button class="cms-nav-btn" data-nav="'+e.id+'" onclick="cmsGoto(\''+e.id+'\')">'+cmsEsc(e.label)+'</button>'; });
+  document.getElementById('cms-root').innerHTML=
+    '<div class="cms-wrap"><nav class="cms-nav">'+nav+'</nav><div><div class="cms-panel" id="cms-panel"></div>'+
+    '<div class="cms-savebar"><span class="cms-savebar-status" id="cms-status">No changes yet</span>'+
+    '<div class="cms-btn-row"><button class="cms-btn" onclick="cmsReload()">↻ Reload saved version</button>'+
+    '<a class="cms-btn" href="https://the-luxe-vista.vercel.app/" target="_blank">↗ View live site</a>'+
+    '<button class="cms-btn primary" id="cms-save-btn" onclick="cmsSave()">💾 Save Changes</button></div></div></div></div>';
+  cmsGoto(cms.nav||(groups[0]&&groups[0].id)||'_images');
+}
+function cmsMarkDirty(){ cms.dirty=true; var s=document.getElementById('cms-status'); if(s){s.textContent='Unsaved changes'; s.classList.add('dirty');} }
+function cmsMarkClean(msg){ cms.dirty=false; var s=document.getElementById('cms-status'); if(s){s.textContent=msg||'All changes saved'; s.classList.remove('dirty');} }
+function cmsSave(){
+  if(typeof db==='undefined'||!db){ alert('Not connected to Firebase right now — try again in a moment.'); return; }
+  var btn=document.getElementById('cms-save-btn'); if(btn){btn.disabled=true;btn.textContent='Saving…';}
+  db.ref('site').set(cms.draft).then(function(){
+    cms.remote=cmsClone(cms.draft); cmsMarkClean('Saved just now'); if(btn){btn.disabled=false;btn.textContent='💾 Save Changes';}
+  }).catch(function(err){
+    alert('Could not save — this device is not reaching Firebase right now. Your edits are still here on screen, try Save again in a moment.\\n\\n('+(err&&err.code||err)+')');
+    if(btn){btn.disabled=false;btn.textContent='💾 Save Changes';}
+  });
+}
+window.addEventListener('beforeunload',function(e){ if(cms.dirty){e.preventDefault();e.returnValue='';} });
+
+function cmsGoto(id){
+  cms.nav=id;
+  document.querySelectorAll('.cms-nav-btn').forEach(function(b){ b.classList.toggle('active',b.getAttribute('data-nav')===id); });
+  var panel=document.getElementById('cms-panel');
+  if(id==='_images')panel.innerHTML=cmsImagesPanel();
+  else if(id==='_theme')panel.innerHTML=cmsThemePanel();
+  else if(id==='_categories')panel.innerHTML=cmsCategoriesPanel();
+  else if(id==='_labels')panel.innerHTML=cmsLabelsPanel();
+  else if(id==='_contact')panel.innerHTML=cmsContactPanel();
+  else if(id==='_meta')panel.innerHTML=cmsMetaPanel();
+  else panel.innerHTML=cmsGroupPanel(id);
+}
+
+// ---------- text/page groups ----------
+function cmsGroupPanel(gid){
+  var g=cmsGroupLabel(gid); if(!g)return '';
+  var fields=cmsFieldsFor(gid);
+  var h='<div class="cms-panel-title">'+cmsEsc(g.label)+'</div><div class="cms-panel-sub">'+fields.length+' editable piece'+(fields.length===1?'':'s')+' of text on this section'+(g.show?' · can be shown or hidden below':'')+'.</div>';
+  if(g.show){
+    var hidden=!!((cms.draft.show||{})[gid]===false);
+    h+='<div class="cms-visrow"><span>Show this section on the site</span><label class="cms-switch"><input type="checkbox" '+(hidden?'':'checked')+' onchange="cmsSetShow(\''+gid+'\',this.checked)"/><span class="trk"></span></label></div>';
+  }
+  fields.forEach(function(f){
+    var key=f[0], tag=f[1], def=f[3]||f[2], val=(cms.draft.content||{})[key];
+    var cur=(typeof val==='string')?val:'';
+    var isDirty=typeof val==='string'&&val!==''&&val!==def;
+    var rich=/<(em|strong|b|i|u|span|small|mark|sup|sub|br)/i.test(def);
+    var long=def.length>70||/<br/i.test(def);
+    h+='<div class="cms-field'+(isDirty?' cms-dirty':'')+'">'+
+      (isDirty?'<button type="button" class="cms-reset" onclick="cmsResetText(\''+key+'\')">reset to default</button>':'')+
+      '<label>'+cmsEsc(tag.replace(/^h[1-6]$/,'Heading').replace(/^p$/,'Text').replace(/^(a|button)$/,'Button / link').replace(/^span$/,'Label'))+
+      (rich?'<span class="cms-hint">supports &lt;em&gt;, &lt;strong&gt;, &lt;br&gt;</span>':'')+'</label>'+
+      (long?'<textarea class="cms-ta" data-field="'+key+'" placeholder="'+cmsEsc(def)+'" oninput="cmsSetText(\''+key+'\',this.value)">'+cmsEsc(cur)+'</textarea>'
+           :'<input class="cms-in" data-field="'+key+'" placeholder="'+cmsEsc(def)+'" value="'+cmsEsc(cur)+'" oninput="cmsSetText(\''+key+'\',this.value)"/>')+
+      '</div>';
+  });
+  return h;
+}
+function cmsSetText(key,val){
+  cms.draft.content=cms.draft.content||{};
+  if(val==='')delete cms.draft.content[key]; else cms.draft.content[key]=val;
+  cmsMarkDirty();
+}
+function cmsResetText(key){ if(cms.draft.content)delete cms.draft.content[key]; cmsMarkDirty(); cmsGoto(cms.nav); }
+function cmsSetShow(gid,visible){ cms.draft.show=cms.draft.show||{}; cms.draft.show[gid]=visible; cmsMarkDirty(); }
+
+// ---------- images ----------
+function cmsImagesPanel(){
+  var h='<div class="cms-panel-title">Images & Logo</div><div class="cms-panel-sub">Replace any of the site\'s key photos. JPG, PNG or WEBP, max 5MB.</div>';
+  (LV_SCHEMA.images||[]).forEach(function(img){
+    var cur=(cms.draft.images||{})[img.key];
+    h+='<div class="cms-imgrow"><input type="file" accept="image/*" style="display:none" id="cms-img-'+img.key+'" onchange="cmsPickImage(\''+img.key+'\',this)"/>'+
+      (cur?'<img src="'+cur+'"/>':'<div class="cms-imgph">🖼️</div>')+
+      '<div class="cms-imginfo"><b>'+cmsEsc(img.label)+'</b><div class="cms-btn-row">'+
+      '<button type="button" class="cms-btn" onclick="document.getElementById(\'cms-img-'+img.key+'\').click()">'+(cur?'Replace':'Upload')+'</button>'+
+      (cur?'<button type="button" class="cms-btn danger" onclick="cmsRemoveImage(\''+img.key+'\')">Remove</button>':'')+
+      '</div></div></div>';
+  });
+  return h;
+}
+function cmsPickImage(key,input){
+  var f=input.files&&input.files[0]; if(!f)return;
+  cmsDataUrl(f).then(function(url){ cms.draft.images=cms.draft.images||{}; cms.draft.images[key]=url; cmsMarkDirty(); cmsGoto('_images'); })
+    .catch(function(err){ alert(err.message); });
+  input.value='';
+}
+function cmsRemoveImage(key){ if(cms.draft.images)delete cms.draft.images[key]; cmsMarkDirty(); cmsGoto('_images'); }
+
+// ---------- theme & fonts ----------
+function cmsThemePanel(){
+  var theme=cms.draft.theme||{}, fonts=cms.draft.fonts||{}, groups={};
+  (LV_SCHEMA.theme||[]).forEach(function(t){ (groups[t.group]=groups[t.group]||[]).push(t); });
+  var h='<div class="cms-panel-title">Colours & Fonts</div><div class="cms-panel-sub">Changes apply across the whole site immediately after saving.</div>';
+  Object.keys(groups).forEach(function(gname){
+    h+='<div class="cms-swgroup">'+cmsEsc(gname)+'</div>';
+    groups[gname].forEach(function(t){
+      var v=theme[t.key]||t.def;
+      h+='<div class="cms-swatchrow"><input type="color" value="'+v+'" onchange="cmsSetTheme(\''+t.key+'\',this.value)"/><div class="cms-swinfo"><b>'+cmsEsc(t.label)+'</b></div>'+
+        (theme[t.key]?'<button type="button" class="cms-reset" style="float:none" onclick="cmsResetTheme(\''+t.key+'\')">reset</button>':'')+'</div>';
+    });
+  });
+  h+='<div class="cms-swgroup">Typography</div>';
+  h+='<div class="cms-field"><label>Heading font</label><select class="cms-select" onchange="cmsSetFont(\'serif\',this.value)">'+cmsFontOpts(LV_SCHEMA.fonts.serif,fonts.serif)+'</select></div>';
+  h+='<div class="cms-field"><label>Body font</label><select class="cms-select" onchange="cmsSetFont(\'sans\',this.value)">'+cmsFontOpts(LV_SCHEMA.fonts.sans,fonts.sans)+'</select></div>';
+  return h;
+}
+function cmsFontOpts(list,cur){ return list.map(function(f){ return '<option'+(f.name===cur?' selected':'')+'>'+cmsEsc(f.name)+'</option>'; }).join(''); }
+function cmsSetTheme(key,val){ cms.draft.theme=cms.draft.theme||{}; cms.draft.theme[key]=val; cmsMarkDirty(); }
+function cmsResetTheme(key){ if(cms.draft.theme)delete cms.draft.theme[key]; cmsMarkDirty(); cmsGoto('_theme'); }
+function cmsSetFont(which,name){ cms.draft.fonts=cms.draft.fonts||{}; cms.draft.fonts[which]=name; cmsMarkDirty(); }
+
+// ---------- categories ----------
+function cmsSlug(s){ return String(s||'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'cat'; }
+function cmsCats(){
+  var c=cms.draft.categories;
+  if(Array.isArray(c))return c;
+  if(c&&typeof c==='object')return Object.keys(c).map(function(k){return c[k];});
+  return cmsClone(LV_SCHEMA.defaultCats||[]);
+}
+function cmsCategoriesPanel(){
+  var cats=cmsCats();
+  var h='<div class="cms-panel-title">Categories</div><div class="cms-panel-sub">These control the shop page\'s filter tabs and the home page tiles. A category with no products in stock is simply hidden from customers.</div>';
+  cats.forEach(function(c,i){
+    h+='<div class="cms-cat-card"><div class="cms-cat-top"><b>'+cmsEsc(c.label||'(untitled)')+'</b><div class="cms-btn-row">'+
+      (i>0?'<button type="button" class="cms-btn" onclick="cmsMoveCat('+i+',-1)">↑</button>':'')+
+      (i<cats.length-1?'<button type="button" class="cms-btn" onclick="cmsMoveCat('+i+',1)">↓</button>':'')+
+      '<button type="button" class="cms-btn danger" onclick="cmsRemoveCat('+i+')">Remove</button></div></div>'+
+      '<div class="cms-cat-grid">'+
+      '<div class="cms-field"><label>Tab / tile name</label><input class="cms-in" value="'+cmsEsc(c.label||'')+'" oninput="cmsSetCat('+i+',\'label\',this.value)"/></div>'+
+      '<div class="cms-field"><label>Shop page heading</label><input class="cms-in" value="'+cmsEsc(c.heading||c.title||'')+'" oninput="cmsSetCat('+i+',\'heading\',this.value)"/></div>'+
+      '</div></div>';
+  });
+  h+='<div class="cms-btn-row" style="margin-top:6px"><input class="cms-in" style="max-width:260px" id="cms-newcat" placeholder="New category name"/>'+
+     '<button type="button" class="cms-btn primary" onclick="cmsAddCat()">+ Add Category</button></div>';
+  return h;
+}
+function cmsSetCats(cats){ cms.draft.categories=cats; cms.draft.categoriesSet=true; cmsMarkDirty(); cmsGoto('_categories'); }
+function cmsSetCat(i,field,val){ var cats=cmsCats(); cats[i][field]=val; if(field==='label'){ cats[i].title=val; if(!cats[i].heading)cats[i].heading=val; } cmsSetCats(cats); }
+function cmsMoveCat(i,dir){ var cats=cmsCats(), j=i+dir; if(j<0||j>=cats.length)return; var t=cats[i]; cats[i]=cats[j]; cats[j]=t; cmsSetCats(cats); }
+function cmsRemoveCat(i){ var cats=cmsCats(); if(cats.length<=1){alert('You need at least one category.');return;} if(!confirm('Remove "'+(cats[i].label||'this category')+'"? Products already in it will just show under their raw category name until you move or re-add it.'))return; cats.splice(i,1); cmsSetCats(cats); }
+function cmsAddCat(){
+  var el=document.getElementById('cms-newcat'), name=(el.value||'').trim(); if(!name){el.focus();return;}
+  var cats=cmsCats(), id=cmsSlug(name), n=1; while(cats.some(function(c){return c.id===id;})){ id=cmsSlug(name)+'-'+(++n); }
+  cats.push({id:id,label:name,title:name,heading:name,noun:name.toLowerCase().replace(/s$/,''),opt:name});
+  cmsSetCats(cats);
+}
+
+// ---------- labels (wording) ----------
+function cmsLabelsPanel(){
+  var labels=cms.draft.labels||{}, groups={};
+  (LV_SCHEMA.labels||[]).forEach(function(l){ (groups[l.group]=groups[l.group]||[]).push(l); });
+  var h='<div class="cms-panel-title">Button & Badge Wording</div><div class="cms-panel-sub">The small repeated words across product cards and the shop page.</div>';
+  Object.keys(groups).forEach(function(gname){
+    h+='<div class="cms-lbl-group">'+cmsEsc(gname)+'</div>';
+    groups[gname].forEach(function(l){
+      var cur=labels[l.key]; var val=(typeof cur==='string')?cur:'';
+      h+='<div class="cms-lbl-row"><span>'+cmsEsc(l.label)+'</span><input class="cms-in" placeholder="'+cmsEsc(l.default)+'" value="'+cmsEsc(val)+'" oninput="cmsSetLabel(\''+l.key+'\',this.value)"/></div>';
+    });
+  });
+  return h;
+}
+function cmsSetLabel(key,val){ cms.draft.labels=cms.draft.labels||{}; if(val==='')delete cms.draft.labels[key]; else cms.draft.labels[key]=val; cmsMarkDirty(); }
+
+// ---------- contact ----------
+function cmsContactPanel(){
+  var c=cms.draft.contact||{}, d=LV_SCHEMA.contact||{};
+  var h='<div class="cms-panel-title">Contact Details</div><div class="cms-panel-sub">Used site-wide for every WhatsApp, phone and email link — update once here instead of hunting through the page.</div>';
+  h+='<div class="cms-field"><label>WhatsApp number <span class="cms-hint">country code, no + or spaces, e.g. 2348012345678</span></label><input class="cms-in" placeholder="'+cmsEsc(d.whatsapp)+'" value="'+cmsEsc(c.whatsapp||'')+'" oninput="cmsSetContact(\'whatsapp\',this.value)"/></div>';
+  h+='<div class="cms-field"><label>Displayed phone number</label><input class="cms-in" placeholder="'+cmsEsc(d.phone)+'" value="'+cmsEsc(c.phone||'')+'" oninput="cmsSetContact(\'phone\',this.value)"/></div>';
+  h+='<div class="cms-field"><label>Email address</label><input class="cms-in" placeholder="'+cmsEsc(d.email)+'" value="'+cmsEsc(c.email||'')+'" oninput="cmsSetContact(\'email\',this.value)"/></div>';
+  return h;
+}
+function cmsSetContact(key,val){ cms.draft.contact=cms.draft.contact||{}; if(val==='')delete cms.draft.contact[key]; else cms.draft.contact[key]=val; cmsMarkDirty(); }
+
+// ---------- marquee + meta ----------
+function cmsMetaPanel(){
+  var m=cms.draft.meta||{};
+  var h='<div class="cms-panel-title">Ticker & Page Title</div><div class="cms-panel-sub">The scrolling words bar near the top of the home page, and what shows in the browser tab / search results.</div>';
+  h+='<div class="cms-field"><label>Scrolling words <span class="cms-hint">one per line</span></label><textarea class="cms-ta" style="min-height:120px" placeholder="Premium Quality&#10;Elegant Suits&#10;Leather Belts" oninput="cmsSetMarquee(this.value)">'+cmsEsc(cms.draft.marquee||'')+'</textarea></div>';
+  h+='<div class="cms-field"><label>Browser tab title</label><input class="cms-in" placeholder="'+cmsEsc(document.title.replace('Admin Panel','Style in Luxury. Walk in Elegance.'))+'" value="'+cmsEsc(m.title||'')+'" oninput="cmsSetMeta(\'title\',this.value)"/></div>';
+  h+='<div class="cms-field"><label>Search-engine description</label><textarea class="cms-ta" oninput="cmsSetMeta(\'description\',this.value)">'+cmsEsc(m.description||'')+'</textarea></div>';
+  return h;
+}
+function cmsSetMarquee(v){ if(v==='')delete cms.draft.marquee; else cms.draft.marquee=v; cmsMarkDirty(); }
+function cmsSetMeta(key,val){ cms.draft.meta=cms.draft.meta||{}; if(val==='')delete cms.draft.meta[key]; else cms.draft.meta[key]=val; cmsMarkDirty(); }
 
 </script>
 </body>
