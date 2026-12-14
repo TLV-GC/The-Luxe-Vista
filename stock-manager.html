@@ -126,6 +126,13 @@ main{flex:1;padding:32px;max-width:1200px;margin:0 auto;width:100%}
 .pca.sold-toggle:not(.is-sold):hover{border-color:var(--red);color:var(--red)}
 .pca.del:hover{border-color:var(--red);color:var(--red)}
 .pca.del.confirm-armed{background:var(--red);border-color:var(--red);color:#fff;animation:pulse-del 1s infinite}
+.photo-strip{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.photo-thumb{position:relative;width:68px;height:68px;border-radius:5px;overflow:hidden;border:2px solid var(--silver-lt)}
+.photo-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.photo-thumb.ph-main{border-color:var(--blue)}
+.photo-thumb .ph-main-badge{position:absolute;top:0;left:0;right:0;background:var(--blue);color:#fff;font-size:0.5rem;font-weight:700;text-align:center;letter-spacing:0.08em;padding:1px 0;text-transform:uppercase}
+.photo-thumb .ph-del{position:absolute;top:2px;right:2px;width:16px;height:16px;border-radius:50%;background:rgba(15,23,42,0.75);color:#fff;border:none;font-size:0.62rem;line-height:16px;text-align:center;cursor:pointer;padding:0}
+.photo-thumb .ph-main-btn{position:absolute;bottom:2px;left:2px;right:2px;background:rgba(15,23,42,0.75);color:#fff;border:none;font-size:0.48rem;letter-spacing:0.04em;text-transform:uppercase;padding:2px 0;border-radius:2px;cursor:pointer}
 @keyframes pulse-del{0%,100%{opacity:1}50%{opacity:0.7}}
 .pca.new-toggle.is-new{border-color:#0ea5e9;color:#0ea5e9}
 
@@ -207,16 +214,15 @@ main{flex:1;padding:32px;max-width:1200px;margin:0 auto;width:100%}
         <div class="panel-body">
           <input type="hidden" id="edit-id"/>
 
-          <!-- Image Upload -->
+          <!-- Image Upload (multiple photos) -->
           <div class="fgroup">
-            <div class="flabel">Product Photo</div>
+            <div class="flabel">Product Photos <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--silver);font-size:0.62rem">— first one is used as the main photo</span></div>
+            <div class="photo-strip" id="photo-strip"></div>
             <div class="img-upload-zone" onclick="document.getElementById('img-file').click()" id="upload-zone">
-              <input type="file" id="img-file" accept="image/*" onchange="handleImage(this)"/>
+              <input type="file" id="img-file" accept="image/*" multiple onchange="handleImages(this)"/>
               <div class="img-upload-icon">📸</div>
-              <div class="img-upload-text">Click to upload photo<br/><span style="font-size:0.62rem">JPG, PNG, WEBP — max 5MB</span></div>
+              <div class="img-upload-text">Click to add photo(s)<br/><span style="font-size:0.62rem">JPG, PNG, WEBP — max 5MB each, up to 6 photos</span></div>
             </div>
-            <img id="img-preview" class="img-preview"/>
-            <input type="hidden" id="f-image"/>
           </div>
 
           <div class="fgroup">
@@ -375,6 +381,8 @@ let variantOptions = [];
 let filterCat = 'all';
 let pendingDeleteId = null;
 let pendingDeleteTimeout = null;
+let currentPhotos = [];
+const MAX_PHOTOS = 6;
 
 // ── Surface silent failures instead of letting a click do nothing ──
 window.addEventListener('error', function(e){
@@ -503,19 +511,42 @@ function saveAll(onDone){
 }
 
 // ── Image handling ──
-function handleImage(input){
-  const file = input.files[0];
-  if(!file) return;
-  if(file.size > 5*1024*1024){showToast('Image too large. Max 5MB.');return;}
-  const reader = new FileReader();
-  reader.onload = e => {
-    document.getElementById('img-preview').src = e.target.result;
-    document.getElementById('img-preview').style.display = 'block';
-    document.getElementById('f-image').value = e.target.result;
-    document.getElementById('upload-zone').style.opacity = '0.6';
-  };
-  reader.readAsDataURL(file);
+function handleImages(input){
+  const files = Array.from(input.files||[]);
+  input.value='';
+  if(!files.length) return;
+  // Reserve each slot synchronously (push a placeholder) so a second batch of files picked
+  // before the first batch's FileReader.onload has fired still sees the correct remaining room.
+  const room = MAX_PHOTOS-currentPhotos.length;
+  if(room<=0){ showToast('Up to '+MAX_PHOTOS+' photos per product.'); return; }
+  if(files.length>room) showToast('Only added the first '+room+' — '+MAX_PHOTOS+' photos max per product.');
+  files.slice(0,room).forEach(file=>{
+    if(file.size > 5*1024*1024){ showToast('"'+file.name+'" is over 5MB — skipped.'); return; }
+    const idx = currentPhotos.length;
+    currentPhotos.push(null); // placeholder reserves the slot immediately
+    renderPhotoStrip();
+    const reader = new FileReader();
+    reader.onload = e => { currentPhotos[idx] = e.target.result; renderPhotoStrip(); };
+    reader.onerror = () => { currentPhotos.splice(currentPhotos.indexOf(null)); renderPhotoStrip(); };
+    reader.readAsDataURL(file);
+  });
 }
+function renderPhotoStrip(){
+  const box=document.getElementById('photo-strip');
+  box.innerHTML = currentPhotos.map((src,i)=>{
+    if(src===null) return `<div class="photo-thumb${i===0?' ph-main':''}" style="display:flex;align-items:center;justify-content:center;color:var(--silver);font-size:0.6rem">⏳</div>`;
+    return `
+    <div class="photo-thumb${i===0?' ph-main':''}">
+      ${i===0?'<span class="ph-main-badge">Main</span>':''}
+      <img src="${src}"/>
+      <button type="button" class="ph-del" onclick="removePhoto(${i})" title="Remove">✕</button>
+      ${i!==0?'<button type="button" class="ph-main-btn" onclick="makeMainPhoto('+i+')">Make main</button>':''}
+    </div>`;
+  }).join('');
+  document.getElementById('upload-zone').style.opacity = currentPhotos.length>=MAX_PHOTOS?'0.5':'1';
+}
+function removePhoto(i){ currentPhotos.splice(i,1); renderPhotoStrip(); }
+function makeMainPhoto(i){ const [p]=currentPhotos.splice(i,1); currentPhotos.unshift(p); renderPhotoStrip(); }
 
 // ── Swatches ──
 function addSwatch(){
@@ -570,7 +601,9 @@ function saveProduct(){
   const cat  = document.getElementById('f-cat').value;
   const price= document.getElementById('f-price').value.trim();
   const desc = document.getElementById('f-desc').value.trim();
-  const img  = document.getElementById('f-image').value;
+  if(currentPhotos.includes(null)){ showToast('Still uploading a photo — try saving again in a second.'); return; }
+  const img  = currentPhotos[0]||'';
+  const extraPhotos = currentPhotos.slice(1);
   const isNew  = document.getElementById('t-new').checked;
   const isSold = document.getElementById('t-sold').checked;
   const isBest = document.getElementById('t-best').checked;
@@ -583,6 +616,7 @@ function saveProduct(){
   const entry = {
     id: editingId || Date.now(),
     name, cat, price, desc, img,
+    imgCount: currentPhotos.length,
     swatches: [...swatches],
     sizes: [...sizes],
     variantLabel, variantOptions: [...variantOptions],
@@ -596,6 +630,12 @@ function saveProduct(){
     products[idx] = entry;
   } else {
     products.push(entry);
+  }
+  const photoRef = (typeof db!=='undefined'&&db) ? db.ref('productImages/'+entry.id) : null;
+  if(photoRef){
+    (extraPhotos.length ? photoRef.set(extraPhotos) : photoRef.remove()).catch(function(e){
+      console.warn('Extra photos did not sync',e&&e.code);
+    });
   }
   saveAll(function(ok){
     showToast(ok
@@ -629,10 +669,15 @@ function editProduct(id){
   renderSwatches();
   renderSizes();
   renderVariantOptions();
-  if(p.img){
-    document.getElementById('img-preview').src=p.img;
-    document.getElementById('img-preview').style.display='block';
-    document.getElementById('f-image').value=p.img;
+  currentPhotos = p.img ? [p.img] : [];
+  renderPhotoStrip();
+  if((p.imgCount||0)>1 && typeof db!=='undefined' && db){
+    db.ref('productImages/'+p.id).once('value').then(function(snap){
+      if(editingId!==p.id) return; // they moved on before this loaded
+      const extra=snap.val();
+      if(Array.isArray(extra)) currentPhotos = currentPhotos.concat(extra.filter(Boolean));
+      renderPhotoStrip();
+    }).catch(function(){});
   }
   document.getElementById('form-panel-title').textContent='Edit Product';
   document.getElementById('save-btn').textContent='💾 Save Changes';
@@ -644,7 +689,9 @@ function cancelEdit(){editingId=null;resetForm()}
 
 function resetForm(){
   editingId=null;
-  ['f-name','f-price','f-desc','f-image','f-variant-label'].forEach(id=>document.getElementById(id).value='');
+  ['f-name','f-price','f-desc','f-variant-label'].forEach(id=>document.getElementById(id).value='');
+  currentPhotos = [];
+  renderPhotoStrip();
   document.getElementById('f-cat').value='';
   document.getElementById('t-new').checked=false;
   document.getElementById('t-sold').checked=false;
@@ -653,7 +700,6 @@ function resetForm(){
   document.getElementById('t-comingsoon').checked=false;
   swatches=[]; sizes=[]; variantOptions=[];
   renderSwatches(); renderSizes(); renderVariantOptions();
-  document.getElementById('img-preview').style.display='none';
   document.getElementById('upload-zone').style.opacity='1';
   document.getElementById('form-panel-title').textContent='Add New Product';
   document.getElementById('save-btn').textContent='➕ Add Product to Catalogue';
@@ -704,6 +750,7 @@ function deleteProduct(id){
   const name = p.name;
   products=products.filter(p=>p.id!==id);
   renderGrid();renderStats();
+  if(typeof db!=='undefined'&&db) db.ref('productImages/'+id).remove().catch(function(){});
   saveAll(function(ok){
     showToast(ok ? `🗑 "${name}" deleted — removed from your live site.` : `⚠️ Deleted here, but the live site may not have updated — check sync.`);
   });
