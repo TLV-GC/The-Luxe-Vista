@@ -233,10 +233,15 @@ main{flex:1;padding:32px;max-width:1200px;margin:0 auto;width:100%}
             <div class="flabel">Category *</div>
             <select class="fselect" id="f-cat">
               <option value="">Select category…</option>
-              <option value="suits">Suits</option>
-              <option value="belts">Belts</option>
-              <option value="shoes">Shoes</option>
             </select>
+            <div class="add-size-row">
+              <input class="finput size-add-in" id="new-cat-input" placeholder="New category name (e.g. Watches)"/>
+              <button onclick="addCategoryInline()" style="background:var(--blue);color:#fff;border:none;padding:8px 14px;cursor:pointer;border-radius:4px;font-size:0.65rem;font-family:var(--sans);white-space:nowrap">+ Add Category</button>
+            </div>
+          </div>
+          <div class="fgroup">
+            <div class="flabel">Partner Business <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--silver);font-size:0.62rem">(optional — for products made with or supplied by another brand)</span></div>
+            <input class="finput" id="f-partner" placeholder="e.g. Clarks Nigeria"/>
           </div>
           <div class="fgroup">
             <div class="flabel">Price (₦)</div>
@@ -292,6 +297,13 @@ main{flex:1;padding:32px;max-width:1200px;margin:0 auto;width:100%}
           </div>
           <div class="toggle-row">
             <div>
+              <div class="toggle-label">🕓 Preorder</div>
+              <div class="toggle-sub">Orderable now, but ships later — shows a "Preorder" badge and a Preorder button instead of Order Now</div>
+            </div>
+            <label class="toggle"><input type="checkbox" id="t-preorder"/><div class="toggle-track"></div></label>
+          </div>
+          <div class="toggle-row">
+            <div>
               <div class="toggle-label">🆕 New Arrival</div>
               <div class="toggle-sub">Shows a "New Arrival" badge on the product card</div>
             </div>
@@ -331,10 +343,7 @@ main{flex:1;padding:32px;max-width:1200px;margin:0 auto;width:100%}
         </div>
         <div class="grid-toolbar">
           <input class="search-in" type="text" placeholder="Search products…" id="grid-search" oninput="renderGrid()"/>
-          <button class="filter-btn active" data-cat="all" onclick="setFilter('all',this)">All</button>
-          <button class="filter-btn" data-cat="suits" onclick="setFilter('suits',this)">Suits</button>
-          <button class="filter-btn" data-cat="belts" onclick="setFilter('belts',this)">Belts</button>
-          <button class="filter-btn" data-cat="shoes" onclick="setFilter('shoes',this)">Shoes</button>
+          <span id="filter-btns"><button class="filter-btn active" data-cat="all" onclick="setFilter('all',this)">All</button></span>
         </div>
         <div class="product-grid" id="product-grid"></div>
         <div style="padding:16px 24px;border-top:1px solid var(--silver-lt)">
@@ -383,6 +392,35 @@ let pendingDeleteId = null;
 let pendingDeleteTimeout = null;
 let currentPhotos = [];
 const MAX_PHOTOS = 6;
+let siteCategories = [];
+
+// ── Categories (shared with the shop + admin's Site Content editor) ──
+function lvDefaultCats(){ return [{id:'suits',label:'Suits'},{id:'belts',label:'Belts'},{id:'shoes',label:'Shoes'}]; }
+function currentCats(){ return siteCategories.length ? siteCategories : lvDefaultCats(); }
+function renderCatSelect(){
+  const sel=document.getElementById('f-cat'); if(!sel) return;
+  const prev=sel.value;
+  sel.innerHTML='<option value="">Select category…</option>'+currentCats().map(c=>`<option value="${c.id}">${c.label}</option>`).join('');
+  if(currentCats().some(c=>c.id===prev)) sel.value=prev;
+}
+function renderCatFilters(){
+  const box=document.getElementById('filter-btns'); if(!box) return;
+  const prev=filterCat;
+  box.innerHTML='<button class="filter-btn' + (prev==='all'?' active':'') + '" data-cat="all" onclick="setFilter(\'all\',this)">All</button>' +
+    currentCats().map(c=>`<button class="filter-btn${prev===c.id?' active':''}" data-cat="${c.id}" onclick="setFilter('${c.id}',this)">${c.label}</button>`).join('');
+}
+function slugifyCat(s){ return String(s||'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'category'; }
+function addCategoryInline(){
+  const el=document.getElementById('new-cat-input'); const name=(el.value||'').trim();
+  if(!name){ showToast('Enter a category name first.'); return; }
+  const cats=currentCats().slice();
+  let id=slugifyCat(name), n=1; while(cats.some(c=>c.id===id)){ id=slugifyCat(name)+'-'+(++n); }
+  cats.push({id,label:name,title:name,heading:name,noun:name.toLowerCase().replace(/s$/,''),opt:name});
+  if(typeof db!=='undefined'&&db){
+    db.ref('site/categories').set(cats).then(()=>{ showToast(`✅ "${name}" added — now pick it from the dropdown above.`); }).catch(()=>{ showToast('⚠️ Could not save the new category — check your connection.'); });
+  } else { showToast('⚠️ Not connected to Firebase right now.'); }
+  el.value='';
+}
 
 // ── Surface silent failures instead of letting a click do nothing ──
 window.addEventListener('error', function(e){
@@ -429,6 +467,7 @@ function doLogout(){sessionStorage.removeItem('lv_sm_auth');location.reload()}
 
 // ── Init ──
 function init(){
+  renderCatSelect(); renderCatFilters(); // show the default categories immediately, before Firebase responds
   showToast('Loading products...','info');
   if (!db) {
     // Firebase didn't load — use localStorage only
@@ -439,6 +478,12 @@ function init(){
     return;
   }
   try {
+    // Keep the category list (shared with the shop + admin) in sync
+    db.ref('site/categories').on('value', function(snap){
+      var v=snap.val();
+      siteCategories = v ? (Array.isArray(v)?v:Object.keys(v).map(function(k){return v[k];})) : [];
+      renderCatSelect(); renderCatFilters();
+    }, function(){ /* fall back to the defaults already in currentCats() */ });
     // Listen to Firebase in real time
     db.ref('products').on('value', function(snapshot){
       var data = snapshot.val();
@@ -609,6 +654,8 @@ function saveProduct(){
   const isBest = document.getElementById('t-best').checked;
   const isExcl = document.getElementById('t-excl').checked;
   const isComingSoon = document.getElementById('t-comingsoon').checked;
+  const isPreorder = document.getElementById('t-preorder').checked;
+  const partner = document.getElementById('f-partner').value.trim();
   const variantLabel = document.getElementById('f-variant-label').value.trim();
 
   if(!name||!cat){showToast('Product name and category are required.');return;}
@@ -620,7 +667,7 @@ function saveProduct(){
     swatches: [...swatches],
     sizes: [...sizes],
     variantLabel, variantOptions: [...variantOptions],
-    isNew, isSold, isBest, isExcl, isComingSoon,
+    isNew, isSold, isBest, isExcl, isComingSoon, isPreorder, partner,
     addedAt: editingId ? products.find(p=>p.id===editingId)?.addedAt || new Date().toISOString() : new Date().toISOString()
   };
 
@@ -662,6 +709,8 @@ function editProduct(id){
   document.getElementById('t-best').checked = p.isBest;
   document.getElementById('t-excl').checked = p.isExcl;
   document.getElementById('t-comingsoon').checked = !!p.isComingSoon;
+  document.getElementById('t-preorder').checked = !!p.isPreorder;
+  document.getElementById('f-partner').value = p.partner || '';
   document.getElementById('f-variant-label').value = p.variantLabel || '';
   swatches = [...(p.swatches||[])];
   sizes = [...(p.sizes||[])];
@@ -698,6 +747,8 @@ function resetForm(){
   document.getElementById('t-best').checked=false;
   document.getElementById('t-excl').checked=false;
   document.getElementById('t-comingsoon').checked=false;
+  document.getElementById('t-preorder').checked=false;
+  document.getElementById('f-partner').value='';
   swatches=[]; sizes=[]; variantOptions=[];
   renderSwatches(); renderSizes(); renderVariantOptions();
   document.getElementById('upload-zone').style.opacity='1';
@@ -826,6 +877,7 @@ function renderGrid(){
         ${p.isSold?'':''}</div>
       <div class="prod-badges">
         ${p.isComingSoon?'<span class="badge-new" style="background:#6366f1">Coming Soon</span>':''}
+        ${p.isPreorder?'<span class="badge-new" style="background:#0d9488">Preorder</span>':''}
         ${p.isNew?'<span class="badge-new">New Arrival</span>':''}
         ${p.isSold?'<span class="badge-sold">Sold Out</span>':''}
         ${p.isBest&&!p.isNew&&!p.isSold?'<span class="badge-new" style="background:#d97706">Best Seller</span>':''}
@@ -834,6 +886,7 @@ function renderGrid(){
       <div class="prod-card-body">
         <div class="prod-card-cat">${p.cat}</div>
         <div class="prod-card-name">${p.name}</div>
+        ${p.partner?`<div style="font-size:0.62rem;color:var(--silver);font-style:italic;margin:-2px 0 4px">🤝 ${p.partner}</div>`:''}
         <div class="prod-card-price">${p.price?'₦'+p.price:'No price set'}</div>
         <div class="prod-card-actions">
           <button class="pca sold-toggle ${p.isSold?'is-sold':''}" onclick="toggleSold(${p.id})">${p.isSold?'✓ Sold Out':'Mark Sold'}</button>
