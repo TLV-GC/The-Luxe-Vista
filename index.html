@@ -258,6 +258,11 @@ footer p{font-size:0.75rem;color:rgba(255,255,255,0.5);line-height:1.9;max-width
 .ccard-img-wrap{overflow:hidden;aspect-ratio:4/5;position:relative}
 .ccard-img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s ease;filter:brightness(0.92)}
 .ccard:hover .ccard-img{transform:scale(1.05);filter:brightness(1)}
+.ccard-promo-badge{position:absolute;top:12px;right:12px;font-size:0.46rem;letter-spacing:0.08em;text-transform:none;background:#b45309;color:#fff;padding:5px 10px;border-radius:3px;font-weight:700;font-family:var(--sans);max-width:62%;text-align:right;line-height:1.4;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.ccard-partner{font-size:0.62rem;color:var(--muted);margin:-2px 0 6px;font-style:italic}
+.promo-banner{background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:14px 18px;margin-bottom:18px;display:flex;align-items:center;gap:12px;font-size:0.78rem;color:#78350f}
+.promo-banner b{font-weight:700}
+.promo-banner .promo-left{margin-left:auto;font-size:0.68rem;font-weight:700;color:#b45309;white-space:nowrap}
 .ccard-badge{position:absolute;top:12px;left:12px;font-size:0.46rem;letter-spacing:0.2em;text-transform:uppercase;background:var(--blue);color:#fff;padding:4px 10px;font-weight:600;font-family:var(--sans)}
 .ccard-body{padding:22px 18px 18px}
 .ccard-cat{font-size:0.48rem;letter-spacing:0.28em;text-transform:uppercase;color:var(--blue);margin-bottom:5px}
@@ -1207,6 +1212,9 @@ function enquire(btn){
 // ── Direct Order ──
 function openOrder(btn){
   const card=btn.closest('.ccard');
+  const pidEl=card.querySelector('.ccard-img-wrap[data-pid]');
+  const lvProduct=pidEl?lvFindProduct(pidEl.getAttribute('data-pid')):null;
+  window._lv_orderPromo = lvProduct?lvActivePromoFor(lvProduct):null;
   const name=card.querySelector('.ccard-name').textContent;
   const cat=card.querySelector('.ccard-cat').textContent;
   const activeTab=card.querySelector('.ttab.active');
@@ -1234,6 +1242,15 @@ function openOrder(btn){
 function closeOrderModal(){
   document.getElementById('order-modal-overlay').classList.remove('open');
 }
+function lvClaimPromo(promo){
+  if(!promo||typeof db==='undefined'||!db) return Promise.resolve(null);
+  var limit=+promo.limit||0;
+  return db.ref('site/promotions/'+promo.id+'/claimed').transaction(function(cur){
+    cur=cur||0;
+    if(limit && cur>=limit) return; // returning undefined aborts the transaction — promo is exhausted
+    return cur+1;
+  }).then(function(res){ return (res&&res.committed)?promo:null; }).catch(function(){ return null; });
+}
 function submitOrder(){
   var fname=document.getElementById('om-fname').value.trim();
   var phone=document.getElementById('om-phone').value.trim();
@@ -1248,8 +1265,10 @@ function submitOrder(){
   var type=document.getElementById('om-type-hidden').value;
   var color=document.getElementById('om-color-hidden').value;
   var size=document.getElementById('om-size-hidden').value;
+  var pendingPromo=window._lv_orderPromo; window._lv_orderPromo=null;
+  lvClaimPromo(pendingPromo).then(function(won){
   var order={
-    id:'ORD-'+Date.now(),
+    id:'ORD-'+Date.now()+'-'+Math.random().toString(36).slice(2,7), // random suffix avoids id collisions when two orders land in the same millisecond
     type:'direct',
     name:(fname+' '+lname).trim(),
     phone:phone,address:address,qty:qty,notes:notes,
@@ -1257,6 +1276,7 @@ function submitOrder(){
     status:'New',read:false,
     time:new Date().toLocaleString('en-NG',{dateStyle:'medium',timeStyle:'short'})
   };
+  if(won){ order.promoTitle=won.title; order.promoGift=won.gift||''; }
   // Save to Firebase so it reaches the admin panel on ANY device instantly
   if (db) {
     try {
@@ -1272,7 +1292,13 @@ function submitOrder(){
   document.getElementById('om-form').style.display='none';
   document.getElementById('om-success').style.display='block';
   document.getElementById('om-order-id').textContent=order.id;
-  showToast('Order placed! Reference: '+order.id);
+  var noteEl=document.getElementById('om-promo-note');
+  if(noteEl){
+    if(won){ noteEl.style.display='block'; noteEl.innerHTML='<strong>'+eH(T('lbl_promo_success'))+'</strong><br>'+eH(won.gift||won.title); }
+    else noteEl.style.display='none';
+  }
+  showToast(won?('🎁 Order placed with a bonus! Reference: '+order.id):('Order placed! Reference: '+order.id));
+  });
 }
 
 // ── Channel switcher ──
@@ -1554,6 +1580,7 @@ document.querySelectorAll('.nav-links a[data-page="home"]').forEach(a=>a.classLi
       <span data-cms="order_21" class="om-success-icon">🎉</span>
       <h3 data-cms="order_22">Order Received!</h3>
       <p><span data-cms="order_23">Thank you for your order.</span><br><span data-cms="order_24">Your reference is</span> <strong id="om-order-id"></strong>.<br><br><span data-cms="order_25">Our team will call you within 24 hours to confirm details, pricing, and payment. Please keep your phone reachable.</span></p>
+      <div id="om-promo-note" style="display:none;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:12px 16px;margin-top:16px;font-size:0.78rem;color:#78350f;text-align:left"></div>
       <div class="om-actions" style="margin-top:24px">
         <button data-cms="order_26" class="om-submit" onclick="closeOrderModal()">✓ Done</button>
       </div>
@@ -1561,7 +1588,7 @@ document.querySelectorAll('.nav-links a[data-page="home"]').forEach(a=>a.classLi
   </div>
 </div>
 
-<script type="application/json" id="cms-schema">{"v":1,"pages":["Menu & header","Home","Shop","About","Contact","Footer","Order pop-up"],"groups":[{"id":"menu","page":"Menu & header","label":"Navigation menu","show":false},{"id":"home_hero","page":"Home","label":"Hero (top of home page)","show":true},{"id":"home_marquee","page":"Home","label":"Scrolling words bar","show":true},{"id":"home_categories","page":"Home","label":"Categories heading","show":true},{"id":"home_purpose","page":"Home","label":"Our Purpose","show":true},{"id":"home_featured","page":"Home","label":"Featured products heading","show":true},{"id":"home_why","page":"Home","label":"Why choose us","show":true},{"id":"home_reviews","page":"Home","label":"Reviews","show":true},{"id":"home_cta","page":"Home","label":"Call-to-action banner","show":true},{"id":"shop_banner","page":"Shop","label":"Page banner","show":false},{"id":"shop_filter_bar","page":"Shop","label":"Filter bar","show":false},{"id":"shop_catalogue","page":"Shop","label":"Catalogue","show":false},{"id":"shop_info_strip","page":"Shop","label":"Info strip (delivery, sizing…)","show":true},{"id":"about_banner","page":"About","label":"Page banner","show":false},{"id":"about_brand_story","page":"About","label":"Brand story","show":true},{"id":"about_stats","page":"About","label":"Numbers","show":true},{"id":"about_values","page":"About","label":"Values","show":true},{"id":"about_parent","page":"About","label":"Parent brand","show":true},{"id":"contact_banner","page":"Contact","label":"Page banner","show":false},{"id":"contact_main","page":"Contact","label":"Contact details & form","show":false},{"id":"contact_cta","page":"Contact","label":"Bottom banner","show":true},{"id":"footer","page":"Footer","label":"Footer","show":false},{"id":"order","page":"Order pop-up","label":"Order pop-up","show":false}],"images":[{"key":"logo","label":"Logo (menu, footer & loading)","kind":"img","transparent":true,"maxSide":500},{"key":"hero_bg","label":"Home page — big photo at the top","kind":"bg","maxSide":1800},{"key":"about_strip_bg","label":"Home page — “Our Purpose” photo","kind":"bg","maxSide":1400},{"key":"about_photo","label":"About page — photo","kind":"img","maxSide":1200}],"labels":[{"key":"lbl_available_tag","group":"Product card","label":"\"Available\" tag above the name","default":"✅ Available Now"},{"key":"lbl_new","group":"Product card","label":"Badge: new arrival","default":"New Arrival"},{"key":"lbl_best","group":"Product card","label":"Badge: best seller","default":"Best Seller"},{"key":"lbl_excl","group":"Product card","label":"Badge: exclusive","default":"Exclusive"},{"key":"lbl_coming_title","group":"Product card","label":"Badge: coming soon","default":"Coming Soon"},{"key":"lbl_launching","group":"Product card","label":"Line under a coming-soon product","default":"Launching Soon — Pre-order Available"},{"key":"lbl_enquire","group":"Product card","label":"Enquire button","default":"💬 Enquire via WhatsApp"},{"key":"lbl_order","group":"Product card","label":"Order button","default":"🛒 Order Now"},{"key":"lbl_sold_btn","group":"Product card","label":"Sold-out button","default":"🚫 Sold Out"},{"key":"lbl_sold_overlay","group":"Product card","label":"Sold-out stamp on the photo","default":"SOLD OUT"},{"key":"lbl_notify","group":"Product card","label":"Notify button (coming-soon products)","default":"🔔 Notify Me When Available"},{"key":"lbl_colour","group":"Product card","label":"Colour label","default":"Colour:"},{"key":"lbl_size","group":"Product card","label":"Size label","default":"Size"},{"key":"lbl_type","group":"Product card","label":"Default style/type label","default":"Type"},{"key":"lbl_all_items","group":"Shop page","label":"Filter tab that shows everything","default":"All Items"},{"key":"lbl_style_one","group":"Shop page","label":"Count wording (1 item)","default":"Style"},{"key":"lbl_style_many","group":"Shop page","label":"Count wording (several items)","default":"Styles"},{"key":"lbl_coming_text","group":"Shop page","label":"Coming-soon notice (use {noun} for the category word)","default":"Our {noun} collection is launching very soon."},{"key":"lbl_coming_link","group":"Shop page","label":"Coming-soon notice: link text","default":"Contact us"},{"key":"lbl_coming_tail","group":"Shop page","label":"Coming-soon notice: ending","default":"to pre-order or be notified."},{"key":"lbl_avail_title","group":"Shop page","label":"In-stock notice: title","default":"Available Now"},{"key":"lbl_avail_text","group":"Shop page","label":"In-stock notice (use {label} for the category name)","default":"Our {label} are in stock and ready to order."},{"key":"lbl_avail_link","group":"Shop page","label":"In-stock notice: link text","default":"Enquire via WhatsApp."},{"key":"lbl_no_products","group":"Shop page","label":"Message when there are no products","default":"Our catalogue is being updated — please check back soon."},{"key":"lbl_f_available","group":"Home page","label":"Featured card: \"available\" badge","default":"Available"},{"key":"lbl_f_enquire","group":"Home page","label":"Featured card: enquire button","default":"Enquire"},{"key":"lbl_f_view","group":"Home page","label":"Featured card: view button","default":"View"},{"key":"lbl_sold_badge","group":"Home page","label":"Featured card: sold-out badge","default":"Sold Out"},{"key":"lbl_contact_price","group":"Home page","label":"Featured card: text when no price is set","default":"Contact for Price"},{"key":"lbl_cat_prefix","group":"Home page","label":"Category cards: small word before the number","default":"Category"},{"key":"lbl_view_collection","group":"Home page","label":"Category cards: link text","default":"View Collection"}],"contact":{"phone":"09056990324","whatsapp":"2348084916547","email":"theluxevista2@gmail.com"},"theme":[{"key":"blue","var":"--blue","label":"Main brand colour (gold)","def":"#c9a94c","group":"Brand colours"},{"key":"blue-dark","var":"--blue-dark","label":"Brand colour — darker (hover)","def":"#a8853a","group":"Brand colours"},{"key":"blue-mid","var":"--blue-mid","label":"Brand colour — lighter","def":"#d4b968","group":"Brand colours"},{"key":"blue-pale","var":"--blue-pale","label":"Brand colour on dark backgrounds","def":"#c9a94c","group":"Brand colours"},{"key":"blue-light","var":"--blue-light","label":"Brand tint (soft backgrounds)","def":"#faf5e8","group":"Brand colours"},{"key":"dark","var":"--dark","label":"Black / darkest colour","def":"#0a0a0a","group":"Dark areas"},{"key":"charcoal","var":"--charcoal","label":"Dark panels","def":"#141414","group":"Dark areas"},{"key":"off-white","var":"--off-white","label":"Page background tint","def":"#faf8f3","group":"Light areas"},{"key":"silver-pale","var":"--silver-pale","label":"Soft grey background","def":"#f5f2ea","group":"Light areas"},{"key":"silver-lt","var":"--silver-lt","label":"Lines and borders","def":"#e5e0d5","group":"Light areas"},{"key":"muted","var":"--muted","label":"Small grey text","def":"#6b6b6b","group":"Text"}],"fonts":{"serif":[{"name":"Cormorant Garamond","axes":null},{"name":"Playfair Display","axes":"ital,wght@0,400;0,600;0,700;1,400"},{"name":"Libre Baskerville","axes":"ital,wght@0,400;0,700;1,400"},{"name":"DM Serif Display","axes":"ital@0;1"},{"name":"Lora","axes":"ital,wght@0,400;0,600;0,700;1,400"}],"sans":[{"name":"Montserrat","axes":null},{"name":"Poppins","axes":"wght@300;400;500;600;700"},{"name":"Inter","axes":"wght@300;400;500;600;700"},{"name":"Raleway","axes":"wght@300;400;500;600;700"},{"name":"Lato","axes":"wght@300;400;700"}]},"defaultCats":[{"id":"suits","label":"Suits","title":"Elegant Suits","heading":"Elegant Suits","noun":"suit","opt":"Elegant Suits"},{"id":"belts","label":"Belts","title":"Premium Belts","heading":"Premium Leather Belts","noun":"belt","opt":"Premium Leather Belts"},{"id":"shoes","label":"Shoes","title":"Crafted Shoes","heading":"Finely Crafted Shoes","noun":"shoe","opt":"Crafted Shoes"}]}</script>
+<script type="application/json" id="cms-schema">{"v":1,"pages":["Menu & header","Home","Shop","About","Contact","Footer","Order pop-up"],"groups":[{"id":"menu","page":"Menu & header","label":"Navigation menu","show":false},{"id":"home_hero","page":"Home","label":"Hero (top of home page)","show":true},{"id":"home_marquee","page":"Home","label":"Scrolling words bar","show":true},{"id":"home_categories","page":"Home","label":"Categories heading","show":true},{"id":"home_purpose","page":"Home","label":"Our Purpose","show":true},{"id":"home_featured","page":"Home","label":"Featured products heading","show":true},{"id":"home_why","page":"Home","label":"Why choose us","show":true},{"id":"home_reviews","page":"Home","label":"Reviews","show":true},{"id":"home_cta","page":"Home","label":"Call-to-action banner","show":true},{"id":"shop_banner","page":"Shop","label":"Page banner","show":false},{"id":"shop_filter_bar","page":"Shop","label":"Filter bar","show":false},{"id":"shop_catalogue","page":"Shop","label":"Catalogue","show":false},{"id":"shop_info_strip","page":"Shop","label":"Info strip (delivery, sizing…)","show":true},{"id":"about_banner","page":"About","label":"Page banner","show":false},{"id":"about_brand_story","page":"About","label":"Brand story","show":true},{"id":"about_stats","page":"About","label":"Numbers","show":true},{"id":"about_values","page":"About","label":"Values","show":true},{"id":"about_parent","page":"About","label":"Parent brand","show":true},{"id":"contact_banner","page":"Contact","label":"Page banner","show":false},{"id":"contact_main","page":"Contact","label":"Contact details & form","show":false},{"id":"contact_cta","page":"Contact","label":"Bottom banner","show":true},{"id":"footer","page":"Footer","label":"Footer","show":false},{"id":"order","page":"Order pop-up","label":"Order pop-up","show":false}],"images":[{"key":"logo","label":"Logo (menu, footer & loading)","kind":"img","transparent":true,"maxSide":500},{"key":"hero_bg","label":"Home page — big photo at the top","kind":"bg","maxSide":1800},{"key":"about_strip_bg","label":"Home page — “Our Purpose” photo","kind":"bg","maxSide":1400},{"key":"about_photo","label":"About page — photo","kind":"img","maxSide":1200}],"labels":[{"key":"lbl_available_tag","group":"Product card","label":"\"Available\" tag above the name","default":"✅ Available Now"},{"key":"lbl_new","group":"Product card","label":"Badge: new arrival","default":"New Arrival"},{"key":"lbl_best","group":"Product card","label":"Badge: best seller","default":"Best Seller"},{"key":"lbl_excl","group":"Product card","label":"Badge: exclusive","default":"Exclusive"},{"key":"lbl_coming_title","group":"Product card","label":"Badge: coming soon","default":"Coming Soon"},{"key":"lbl_launching","group":"Product card","label":"Line under a coming-soon product","default":"Launching Soon — Pre-order Available"},{"key":"lbl_enquire","group":"Product card","label":"Enquire button","default":"💬 Enquire via WhatsApp"},{"key":"lbl_order","group":"Product card","label":"Order button","default":"🛒 Order Now"},{"key":"lbl_sold_btn","group":"Product card","label":"Sold-out button","default":"🚫 Sold Out"},{"key":"lbl_sold_overlay","group":"Product card","label":"Sold-out stamp on the photo","default":"SOLD OUT"},{"key":"lbl_notify","group":"Product card","label":"Notify button (coming-soon products)","default":"🔔 Notify Me When Available"},{"key":"lbl_colour","group":"Product card","label":"Colour label","default":"Colour:"},{"key":"lbl_size","group":"Product card","label":"Size label","default":"Size"},{"key":"lbl_type","group":"Product card","label":"Default style/type label","default":"Type"},{"key":"lbl_all_items","group":"Shop page","label":"Filter tab that shows everything","default":"All Items"},{"key":"lbl_style_one","group":"Shop page","label":"Count wording (1 item)","default":"Style"},{"key":"lbl_style_many","group":"Shop page","label":"Count wording (several items)","default":"Styles"},{"key":"lbl_coming_text","group":"Shop page","label":"Coming-soon notice (use {noun} for the category word)","default":"Our {noun} collection is launching very soon."},{"key":"lbl_coming_link","group":"Shop page","label":"Coming-soon notice: link text","default":"Contact us"},{"key":"lbl_coming_tail","group":"Shop page","label":"Coming-soon notice: ending","default":"to pre-order or be notified."},{"key":"lbl_avail_title","group":"Shop page","label":"In-stock notice: title","default":"Available Now"},{"key":"lbl_avail_text","group":"Shop page","label":"In-stock notice (use {label} for the category name)","default":"Our {label} are in stock and ready to order."},{"key":"lbl_avail_link","group":"Shop page","label":"In-stock notice: link text","default":"Enquire via WhatsApp."},{"key":"lbl_no_products","group":"Shop page","label":"Message when there are no products","default":"Our catalogue is being updated — please check back soon."},{"key":"lbl_f_available","group":"Home page","label":"Featured card: \"available\" badge","default":"Available"},{"key":"lbl_f_enquire","group":"Home page","label":"Featured card: enquire button","default":"Enquire"},{"key":"lbl_f_view","group":"Home page","label":"Featured card: view button","default":"View"},{"key":"lbl_sold_badge","group":"Home page","label":"Featured card: sold-out badge","default":"Sold Out"},{"key":"lbl_contact_price","group":"Home page","label":"Featured card: text when no price is set","default":"Contact for Price"},{"key":"lbl_cat_prefix","group":"Home page","label":"Category cards: small word before the number","default":"Category"},{"key":"lbl_view_collection","group":"Home page","label":"Category cards: link text","default":"View Collection"},{"key":"lbl_partner_prefix","group":"Product card","label":"Prefix before a partner business name","default":"In partnership with"},{"key":"lbl_preorder","group":"Product card","label":"Preorder button","default":"🕓 Preorder Now"},{"key":"lbl_preorder_badge","group":"Product card","label":"Badge: preorder","default":"Preorder"},{"key":"lbl_promo_slots","group":"Shop page","label":"Limited promo countdown (use {left} and {limit})","default":"Only {left} of {limit} left!"},{"key":"lbl_promo_gone","group":"Shop page","label":"Shown when a limited promo has run out","default":"Promo fully claimed"},{"key":"lbl_promo_success","group":"Order confirmation","label":"Heading shown when an order qualifies for a promo","default":"🎁 Bonus unlocked!"}],"contact":{"phone":"09056990324","whatsapp":"2348084916547","email":"theluxevista2@gmail.com"},"theme":[{"key":"blue","var":"--blue","label":"Main brand colour (gold)","def":"#c9a94c","group":"Brand colours"},{"key":"blue-dark","var":"--blue-dark","label":"Brand colour — darker (hover)","def":"#a8853a","group":"Brand colours"},{"key":"blue-mid","var":"--blue-mid","label":"Brand colour — lighter","def":"#d4b968","group":"Brand colours"},{"key":"blue-pale","var":"--blue-pale","label":"Brand colour on dark backgrounds","def":"#c9a94c","group":"Brand colours"},{"key":"blue-light","var":"--blue-light","label":"Brand tint (soft backgrounds)","def":"#faf5e8","group":"Brand colours"},{"key":"dark","var":"--dark","label":"Black / darkest colour","def":"#0a0a0a","group":"Dark areas"},{"key":"charcoal","var":"--charcoal","label":"Dark panels","def":"#141414","group":"Dark areas"},{"key":"off-white","var":"--off-white","label":"Page background tint","def":"#faf8f3","group":"Light areas"},{"key":"silver-pale","var":"--silver-pale","label":"Soft grey background","def":"#f5f2ea","group":"Light areas"},{"key":"silver-lt","var":"--silver-lt","label":"Lines and borders","def":"#e5e0d5","group":"Light areas"},{"key":"muted","var":"--muted","label":"Small grey text","def":"#6b6b6b","group":"Text"}],"fonts":{"serif":[{"name":"Cormorant Garamond","axes":null},{"name":"Playfair Display","axes":"ital,wght@0,400;0,600;0,700;1,400"},{"name":"Libre Baskerville","axes":"ital,wght@0,400;0,700;1,400"},{"name":"DM Serif Display","axes":"ital@0;1"},{"name":"Lora","axes":"ital,wght@0,400;0,600;0,700;1,400"}],"sans":[{"name":"Montserrat","axes":null},{"name":"Poppins","axes":"wght@300;400;500;600;700"},{"name":"Inter","axes":"wght@300;400;500;600;700"},{"name":"Raleway","axes":"wght@300;400;500;600;700"},{"name":"Lato","axes":"wght@300;400;700"}]},"defaultCats":[{"id":"suits","label":"Suits","title":"Elegant Suits","heading":"Elegant Suits","noun":"suit","opt":"Elegant Suits"},{"id":"belts","label":"Belts","title":"Premium Belts","heading":"Premium Leather Belts","noun":"belt","opt":"Premium Leather Belts"},{"id":"shoes","label":"Shoes","title":"Crafted Shoes","heading":"Finely Crafted Shoes","noun":"shoe","opt":"Crafted Shoes"}]}</script>
 <script>
 // ════ FIREBASE REAL-TIME STOCK SYNC (products, categories, photo galleries) ════
 window._lv_products=[];
@@ -1658,8 +1685,37 @@ function mapProduct(p){
     price:p.price||'',
     swatches:(p.swatches||[]).map(function(s){return {color:s.color,name:s.name};}),
     sizes:p.sizes||[],variantLabel:p.variantLabel||'',variantOptions:p.variantOptions||[],
-    isNew:!!p.isNew,isSold:!!p.isSold,isBest:!!p.isBest,isExcl:!!p.isExcl,isComingSoon:!!p.isComingSoon
+    isNew:!!p.isNew,isSold:!!p.isSold,isBest:!!p.isBest,isExcl:!!p.isExcl,isComingSoon:!!p.isComingSoon,
+    isPreorder:!!p.isPreorder,partner:p.partner||''
   };
+}
+
+// ---- promotions ----
+function lvPromos(){
+  var raw=(window._lv_site||{}).promotions; if(!raw)return [];
+  var arr=Array.isArray(raw)?raw:Object.keys(raw).map(function(k){return Object.assign({id:k},raw[k]);});
+  return arr.filter(function(p){return p&&p.active&&p.title;});
+}
+function lvPromoMatches(promo,product){
+  var a=promo.appliesTo||{}; if(!a.type||!a.value)return false;
+  if(a.type==='category')return product.cat===lvSafeId(a.value);
+  if(a.type==='product')return String(product.id)===String(a.value);
+  return false;
+}
+function lvPromoLeft(promo){ var limit=+promo.limit||0; if(!limit)return Infinity; return Math.max(0,limit-(+promo.claimed||0)); }
+function lvActivePromoFor(product){
+  var list=lvPromos().filter(function(p){ return lvPromoMatches(p,product) && lvPromoLeft(p)>0; });
+  return list[0]||null;
+}
+function lvActivePromoForCategory(catId){
+  var list=lvPromos().filter(function(p){ return (p.appliesTo||{}).type==='category' && (p.appliesTo||{}).value===catId && lvPromoLeft(p)>0; });
+  return list[0]||null;
+}
+function lvPromoBannerHtml(promo){
+  if(!promo)return '';
+  var left=lvPromoLeft(promo), limit=+promo.limit||0;
+  var leftHtml=limit?('<span class="promo-left">'+eH(lvFill(T('lbl_promo_slots'),{left:left,limit:limit}))+'</span>'):'';
+  return '<div class="promo-banner">🎁 <span><b>'+eH(promo.title)+'</b>'+(promo.gift?' — '+eH(promo.gift):'')+'</span>'+leftHtml+'</div>';
 }
 function lvFindProduct(id){ var r=null; (window._lv_products||[]).forEach(function(p){ if(String(p.id)===String(id))r=p; }); return r; }
 
@@ -1781,6 +1837,7 @@ function renderDynamicStock(){
     var c=lvCatById(catId), label=c.heading, noun=c.noun;
     var allSoon=items.every(function(p){return p.isComingSoon;}), allAvail=items.every(function(p){return !p.isComingSoon&&!p.isSold;});
     html+='<div class="cat-section" id="section-'+c.id+'" data-section="'+c.id+'"><div class="cat-section-header reveal visible"><h2>'+eH(label)+'</h2><span class="cat-section-count">'+items.length+' '+eH(items.length===1?T('lbl_style_one'):T('lbl_style_many'))+'</span></div>';
+    html+=lvPromoBannerHtml(lvActivePromoForCategory(c.id));
     if(allSoon){
       html+='<div class="section-coming-notice"><span class="notice-icon">🔔</span><div><strong>'+eH(T('lbl_coming_title'))+'</strong> — '+eH(lvFill(T('lbl_coming_text'),{noun:noun,label:label.toLowerCase()}))+' <a href="#" onclick="showPage(\'contact\');return false" style="color:var(--blue)">'+eH(T('lbl_coming_link'))+'</a> '+eH(T('lbl_coming_tail'))+'</div></div>';
     } else if(allAvail){
@@ -1795,7 +1852,11 @@ function renderDynamicStock(){
 }
 function lvProductCard(p,c){
   var soldOverlay=p.isSold?'<div style="position:absolute;inset:0;background:rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;pointer-events:none"><span style="background:#dc2626;color:#fff;font-size:0.7rem;font-weight:800;letter-spacing:0.2em;padding:10px 24px;border-radius:4px;text-transform:uppercase">'+eH(T('lbl_sold_overlay'))+'</span></div>':'';
-  var badgeText=p.isComingSoon?T('lbl_coming_title'):(p.isSold?'':(p.isBest?T('lbl_best'):(p.isExcl?T('lbl_excl'):(p.isNew?T('lbl_new'):''))));
+  var badgeText=p.isComingSoon?T('lbl_coming_title'):(p.isSold?'':(p.isPreorder?T('lbl_preorder_badge'):(p.isBest?T('lbl_best'):(p.isExcl?T('lbl_excl'):(p.isNew?T('lbl_new'):'')))));
+  var promo=lvActivePromoFor(p);
+  var promoLeft=promo?lvPromoLeft(promo):0;
+  var promoBadgeHtml=promo?('<span class="ccard-promo-badge">🎁 '+eH(promo.badge||promo.title)+(isFinite(promoLeft)?' · '+promoLeft+' left':'')+'</span>'):'';
+  var partnerHtml=p.partner?'<p class="ccard-partner">🤝 '+eH(T('lbl_partner_prefix'))+' '+eH(p.partner)+'</p>':'';
   var multi=p.imgCount>1, dots='';
   if(multi){ for(var i=0;i<p.imgCount;i++)dots+='<button class="cg-dot'+(i===0?' on':'')+'" data-i="'+i+'" aria-label="Photo '+(i+1)+'"></button>'; }
   var imgHtml=p.img?'<img class="ccard-img" src="'+eH(p.img)+'" alt="'+eH(p.name)+'" loading="lazy"/>':'<div style="height:280px;background:#f1f5fd;display:flex;align-items:center;justify-content:center;font-size:3rem">📦</div>';
@@ -1819,13 +1880,15 @@ function lvProductCard(p,c){
   var btnHtml;
   if(p.isComingSoon){ btnHtml='<button class="enquire-btn" style="opacity:0.5;cursor:not-allowed" disabled>'+eH(T('lbl_notify'))+'</button>'; }
   else if(p.isSold){ btnHtml='<button class="enquire-btn" style="opacity:0.5;cursor:not-allowed" disabled>'+eH(T('lbl_sold_btn'))+'</button>'; }
+  else if(p.isPreorder){ btnHtml='<button class="enquire-btn" onclick="enquire(this)">'+eH(T('lbl_enquire'))+'</button><button class="order-btn" onclick="openOrder(this)">'+eH(T('lbl_preorder'))+'</button>'; }
   else { btnHtml='<button class="enquire-btn" onclick="enquire(this)">'+eH(T('lbl_enquire'))+'</button><button class="order-btn" onclick="openOrder(this)">'+eH(T('lbl_order'))+'</button>'; }
   var h='<div class="ccard reveal visible'+(p.isComingSoon?' coming-soon-wrap':'')+'" data-cat="'+c.id+'">';
   h+='<div class="ccard-img-wrap" data-pid="'+eH(p.id)+'" data-idx="0">'+imgHtml+
     (multi?'<button class="cg-arrow cg-prev" aria-label="Previous photo">‹</button><button class="cg-arrow cg-next" aria-label="Next photo">›</button><div class="cg-dots">'+dots+'</div>':'')+
-    (badgeText?'<span class="ccard-badge">'+eH(badgeText)+'</span>':'')+soldOverlay+'</div>';
+    (badgeText?'<span class="ccard-badge">'+eH(badgeText)+'</span>':'')+promoBadgeHtml+soldOverlay+'</div>';
   h+=comingBadgeBlock;
   h+='<div class="ccard-body">'+availTag+'<span class="ccard-cat">'+eH(c.label)+'</span><h3 class="ccard-name">'+eH(p.name)+'</h3>';
+  h+=partnerHtml;
   if(p.desc)h+='<p class="ccard-desc">'+eH(p.desc)+'</p>';
   if(p.price)h+='<p style="font-size:0.85rem;font-weight:700;color:var(--blue);margin-bottom:6px">₦'+eH(p.price)+'</p>';
   h+=variantHtml+swatchHtml+sizeHtml+btnHtml+'</div></div>';
